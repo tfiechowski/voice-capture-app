@@ -4,3 +4,6 @@ xcuserdata/
 *.xcuserstate
 DerivedData/
 .DS_Store
+
+# Notepad
+notes.md
