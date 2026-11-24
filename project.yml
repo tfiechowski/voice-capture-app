@@ -1,0 +1,61 @@
+name: Capture
+options:
+  bundleIdPrefix: app.capture
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  CaptureKit:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    CODE_SIGN_STYLE: Automatic
+    # Set your own team in Xcode (Signing & Capabilities) or here.
+    DEVELOPMENT_TEAM: ""
+targets:
+  Capture:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Capture
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: CaptureKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.capture.Capture
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: App/Capture/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+    info:
+      path: App/Capture/Info.plist
+      properties:
+        CFBundleDisplayName: Capture
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: Capture records audio only while you are recording a voice note.
+        # Continue recording with the screen locked or the app in the background.
+        # `fetch` backs the opportunistic BGAppRefreshTask used for retries.
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).refresh"]
+        NSAppTransportSecurity:
+          # Not a global ATS opt-out: HTTPS stays mandatory except for local-network hosts (development endpoints).
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Capture can deliver notes to a webhook on your local network, such as a development server.
+schemes:
+  Capture:
+    build:
+      targets:
+        Capture: all
+    run:
+      config: Debug
