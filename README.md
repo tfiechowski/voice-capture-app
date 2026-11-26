@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="App/Capture/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="128" alt="Capture app icon">
+<img src="assets/AppIcon-circle.png" width="128" alt="Capture app icon">
 
 # Capture
 
