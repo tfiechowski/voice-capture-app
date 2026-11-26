@@ -1,0 +1,8 @@
+// Copy to Config/Local.xcconfig (git-ignored) and fill in your own values.
+// Then run: xcodegen generate
+
+// Your Apple Developer Team ID (Xcode > Settings > Accounts, or developer.apple.com > Membership).
+DEVELOPMENT_TEAM = YOURTEAMID
+
+// Any reverse-DNS identifier that is unique to you.
+PRODUCT_BUNDLE_IDENTIFIER = com.example.capture

@@ -2,6 +2,17 @@
 
 A small, native iOS app for capturing voice notes and written thoughts with minimal friction and delivering them to destinations you configure: HTTP webhooks first, or a folder in Files/iCloud Drive. It is a capture inbox, not a notes app: no accounts, no backend, no analytics, no AI.
 
+## Why this exists: privacy first
+Capture was built out of a privacy concern: I don't want random third-party apps processing my audio and text notes. So the app is designed around one rule: **your content is yours, and it only goes where you send it.**
+
+- **No third-party processing.** There is no Capture server, no cloud service, no account, no analytics, no AI/transcription service. Nothing is sent to the app's author or to anyone else.
+- **Your content goes only to your destinations.** The only network traffic is delivery to the destinations you configure yourself: your own webhook (your backend, your automation, your server) or a folder in Files/iCloud Drive.
+- **Easy export to your own backend.** Webhooks come first: point the app at an HTTPS endpoint you control and every voice note or thought is delivered there, with a documented payload and a runnable receiver ([`docs/WEBHOOKS.md`](docs/WEBHOOKS.md)).
+- **Credentials stay on the device.** Tokens, passwords and secret headers live in the Keychain, never in the database.
+- **Open source, so you can verify it.** The full source is here under the GPLv3. There are no third-party dependencies: the app uses only Apple's frameworks, so the code in this repository is all the code that handles your content. Read it, build it yourself, audit it.
+
+Captures are kept on your device only until you delete them, so a failed or offline delivery never loses anything. Deleting is always an explicit action (see [How storage and retries work](#how-storage-and-retries-work)).
+
 > **Read this first: verification status.**
 > This code was written in an environment with **no Xcode, no iOS SDK and no simulator**. The delivery, persistence, retry and recovery logic lives in a Swift package (`CaptureKit`) that **builds and is tested on macOS: 79 passing tests**. The iPhone app (SwiftUI screens, microphone, App Intents, background URLSession wiring) has **never been compiled for iOS or run**. It was typechecked against the real `CaptureKit` on macOS with iOS-only symbols stubbed. Expect to fix a few compile errors on first build, and treat every item in [`docs/DEVICE_TEST_CHECKLIST.md`](docs/DEVICE_TEST_CHECKLIST.md) as unverified.
 
@@ -14,19 +25,37 @@ A small, native iOS app for capturing voice notes and written thoughts with mini
 - **Formats**: text → plain / Markdown (+front matter) / JSON. Voice → multipart (default) / raw M4A / JSON+Base64 / M4A + JSON sidecar (folders).
 - **History**: view, play, per-destination status, retry, Share Sheet, delete (with confirmation). Nothing is ever auto-deleted.
 
-## Build and run
+## Build and run (fork it and make it yours)
 
-Requirements: Xcode 16+ (iOS 18 SDK), an iPhone running iOS 18+ (or a simulator, noting the mic and background limits).
+Requirements: a Mac with Xcode 16+ (iOS 18 SDK), [XcodeGen](https://github.com/yonaskolb/XcodeGen), and an iPhone running iOS 18+ (or a simulator, noting the mic and background limits). A free Apple ID is enough.
+
+The Xcode project is **not committed**: it is generated from `project.yml`, so none of your personal signing details ever end up in the repo.
 
 ```bash
-brew install xcodegen      # only if you change project.yml
-xcodegen generate          # regenerates Capture.xcodeproj (a generated copy is already included)
+# 1. Fork on GitHub, then clone your fork
+git clone https://github.com/<you>/voice-capture-app.git
+cd voice-capture-app
+
+# 2. Install XcodeGen (once)
+brew install xcodegen
+
+# 3. Create your private signing config (git-ignored)
+cp Config/Local.xcconfig.example Config/Local.xcconfig
+```
+
+4. Edit `Config/Local.xcconfig`:
+   - `DEVELOPMENT_TEAM`: your Apple Team ID (Xcode → Settings → Accounts → your team, or developer.apple.com → Membership). Leave it empty to pick the team in Xcode instead.
+   - `PRODUCT_BUNDLE_IDENTIFIER`: any reverse-DNS ID unique to you, e.g. `com.yourname.capture`. The background upload session ID and the BGTask ID are derived from it automatically.
+
+```bash
+# 5. Generate the Xcode project and open it
+xcodegen generate
 open Capture.xcodeproj
 ```
 
-1. Select the **Capture** target → *Signing & Capabilities* → pick your Team.
-2. **Change the bundle identifier** (`app.capture.Capture`) to something unique to you. The background upload session ID and the BGTask ID are derived from it automatically.
-3. Choose your iPhone, Run.
+6. Choose your iPhone (or a simulator) and Run. On a real device, trust your developer profile on first launch (Settings → General → VPN & Device Management).
+
+`Config/Local.xcconfig` and `Capture.xcodeproj/` are in `.gitignore`, so `git status` stays clean and you can't commit your Team ID by accident. Re-run `xcodegen generate` after pulling changes or editing `project.yml`.
 
 Run the core tests without Xcode (macOS):
 ```bash
@@ -93,3 +122,6 @@ PLAN.md                  Plan and honest status
 2. Make interrupted recordings fully recoverable: record to CAF (crash-tolerant) and convert to M4A on finalize.
 3. Network-reachability hint to wake retries sooner; per-destination send history.
 4. Optional WidgetKit control for one-tap recording (iOS 18 Control Center control).
+
+## License
+Capture is free software, licensed under the [GNU General Public License v3.0](LICENSE). You may use, study, modify and share it; derivative works must stay open under the same license.

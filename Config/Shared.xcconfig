@@ -1,0 +1,9 @@
+// Shared build settings (committed). Do not put personal details here.
+// Personal settings (your Apple Team ID and bundle identifier) go in
+// Config/Local.xcconfig, which is git-ignored. See Local.xcconfig.example.
+
+PRODUCT_BUNDLE_IDENTIFIER = app.capture.Capture
+DEVELOPMENT_TEAM =
+
+// Optional include (note the `?`): must stay last so it overrides the defaults above.
+#include? "Local.xcconfig"

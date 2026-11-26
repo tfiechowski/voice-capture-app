@@ -7,13 +7,16 @@ options:
 packages:
   CaptureKit:
     path: .
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     CODE_SIGN_STYLE: Automatic
-    # Set your own team in Xcode (Signing & Capabilities) or here.
-    DEVELOPMENT_TEAM: ""
+    # DEVELOPMENT_TEAM and PRODUCT_BUNDLE_IDENTIFIER come from Config/Shared.xcconfig,
+    # overridden by the git-ignored Config/Local.xcconfig. Don't set them here.
 targets:
   Capture:
     type: application
@@ -25,7 +28,6 @@ targets:
       - package: CaptureKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.capture.Capture
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: App/Capture/Info.plist
