@@ -9,7 +9,9 @@ Capture was built out of a privacy concern: I don't want random third-party apps
 - **Your content goes only to your destinations.** The only network traffic is delivery to the destinations you configure yourself: your own webhook (your backend, your automation, your server) or a folder in Files/iCloud Drive.
 - **Easy export to your own backend.** Webhooks come first: point the app at an HTTPS endpoint you control and every voice note or thought is delivered there, with a documented payload and a runnable receiver ([`docs/WEBHOOKS.md`](docs/WEBHOOKS.md)).
 - **Credentials stay on the device.** Tokens, passwords and secret headers live in the Keychain, never in the database.
-- **Open source, so you can verify it.** The full source is here under the GPLv3. There are no third-party dependencies: the app uses only Apple's frameworks, so the code in this repository is all the code that handles your content. Read it, build it yourself, audit it.
+- **Apple frameworks only.** No third-party libraries, SDKs, analytics or crash reporters. The only imports are Apple's own frameworks (SwiftUI, AVFoundation, Core Data, Security, Network, ...) plus this repo's `CaptureKit`, so the code in this repository is all the code that handles your content.
+- **Enforced, not just promised.** A CI check ([`scripts/check-no-dependencies.sh`](scripts/check-no-dependencies.sh)) fails any change that adds a package dependency, another dependency manager, a bundled binary framework, or an import outside an allowlist of Apple frameworks. Pull requests that add dependencies won't be accepted.
+- **Open source, so you can verify it.** The full source is here under the GPLv3. Read it, build it yourself, audit it. (This covers the app's code. iOS itself is Apple's, and its system-level behaviour is outside this repo.)
 
 Captures are kept on your device only until you delete them, so a failed or offline delivery never loses anything. Deleting is always an explicit action (see [How storage and retries work](#how-storage-and-retries-work)).
 

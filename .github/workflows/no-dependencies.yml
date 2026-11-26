@@ -1,0 +1,17 @@
+name: No third-party dependencies
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enforce Apple-frameworks-only
+        run: scripts/check-no-dependencies.sh
