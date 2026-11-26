@@ -20,6 +20,13 @@ final class AppDependencies {
     /// Non-nil if the database could not be opened. The app keeps working (in memory) and says so.
     private(set) var startupError: String?
 
+    /// Runs auto-cleanup if the user turned it on. Safe to call often.
+    func runAutoCleanupIfEnabled() async {
+        guard UserDefaults.standard.bool(forKey: SettingsKeys.autoCleanup) else { return }
+        let n = await captureService.deleteDeliveredCaptures(olderThanDays: SettingsKeys.autoCleanupDays)
+        if n > 0 { await library.reload() }
+    }
+
     static var bundleID: String { Bundle.main.bundleIdentifier ?? "app.capture.Capture" }
     static var refreshTaskIdentifier: String { bundleID + ".refresh" }
 
@@ -63,4 +70,7 @@ enum SettingsKeys {
     static let automaticDelivery = "automaticDelivery"
     static let recordingQuality = "recordingQuality"
     static let haptics = "hapticsEnabled"
+    static let autoCleanup = "autoCleanupEnabled"
+    /// Age after which delivered captures are removed when auto-cleanup is on.
+    static let autoCleanupDays = 30
 }

@@ -222,6 +222,22 @@ public final class CaptureStore: @unchecked Sendable {
         }
     }
 
+    /// Captures created before `cutoff` that were delivered successfully to at least one destination.
+    /// Anything never delivered (pending, failed, cancelled only), drafts and in-progress recordings are never returned.
+    /// Destinations added later are deliberately ignored: one successful delivery is enough.
+    public func captureIDsDeliveredBefore(_ cutoff: Date) async throws -> [UUID] {
+        try await perform { ctx in
+            let states = [CaptureState.saved.rawValue, CaptureState.recovered.rawValue]
+            let old = try self.fetch(CaptureRecord.self, "CaptureRecord",
+                                     NSPredicate(format: "createdAt < %@ AND stateRaw IN %@", cutoff as NSDate, states), in: ctx).map(\.id)
+            guard !old.isEmpty else { return [] }
+            let delivered = try self.fetch(DeliveryRecord.self, "DeliveryRecord",
+                                           NSPredicate(format: "statusRaw == %@ AND captureID IN %@", DeliveryStatus.delivered.rawValue, old), in: ctx)
+            let ids = Set(delivered.map(\.captureID))
+            return old.filter(ids.contains)
+        }
+    }
+
     // MARK: Destinations
 
     public func destinations() async throws -> [Destination] {

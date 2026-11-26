@@ -83,6 +83,16 @@ public final class CaptureService: Sendable {
         if let path = capture?.audioRelativePath { files.deleteAudio(path) }
     }
 
+    /// Auto-cleanup: deletes captures older than `days` that were delivered successfully to at least one destination.
+    /// Returns how many were deleted. Undelivered captures are never touched.
+    @discardableResult
+    public func deleteDeliveredCaptures(olderThanDays days: Int, now: Date = Date()) async -> Int {
+        guard days > 0, let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: now),
+              let ids = try? await store.captureIDsDeliveredBefore(cutoff) else { return 0 }
+        for id in ids { await deleteCapture(id) }
+        return ids.count
+    }
+
     /// Queue a capture for every enabled destination that has not received it yet.
     @discardableResult
     public func deliverNow(captureID: UUID) async -> Int {

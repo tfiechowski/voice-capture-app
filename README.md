@@ -22,7 +22,7 @@ I built Capture because I don't want random third-party apps processing my audio
 - 🔒 **No one in the middle.** There is no Capture server, cloud service, account, analytics or AI/transcription. Nothing is sent to the app's author or to anyone else.
 - 📮 **Delivered to your own backend.** Point it at a webhook (your server, your automation) or a folder in Files/iCloud Drive, with a documented payload and a runnable receiver.
 - ⚡ **One tap to capture.** Press the Action Button, ask Siri, or tap the app. It opens on the recording screen and starts recording on its own.
-- 🛟 **Never loses a note.** Every capture is saved on your device before anything touches the network. Failed or offline deliveries retry automatically, and nothing is ever auto-deleted.
+- 🛟 **Never loses a note.** Every capture is saved on your device before anything touches the network. Failed or offline deliveries retry automatically, and nothing is deleted automatically unless you turn on auto-cleanup, which only ever removes captures that were already delivered.
 - 🔑 **Credentials stay on the device.** Tokens, passwords and secret headers live in the Keychain, never in the database.
 - 🪶 **Bare bones, and checked.** Apple frameworks only. No third-party libraries, SDKs or crash reporters, and a CI check fails any change that adds one.
 
@@ -78,7 +78,7 @@ Other ways: say "Record a voice note in Capture" to Siri; Settings → Accessibi
 <details>
 <summary><b>Where is my data stored?</b></summary>
 
-On your device, and nowhere else, until you deliver it to a destination you configured. Audio is a file; metadata is SQLite (Core Data). Both are in the app container and are included in your device backups. Captures are kept until you delete them, and deleting is always an explicit action.
+On your device, and nowhere else, until you deliver it to a destination you configured. Audio is a file; metadata is SQLite (Core Data). Both are in the app container and are included in your device backups. Captures are kept until you delete them, unless you turn on **Auto-Delete Delivered Captures** (Settings → Storage, off by default). That removes captures older than 30 days, and only those that were delivered successfully to at least one destination.
 </details>
 
 <details>
@@ -140,7 +140,7 @@ swift test        # 79 tests: state machine, retry, formatting, persistence, rec
 - Layout, protection and backup behaviour: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#storage-protection-and-backup). Audio and the database are in the app container and **are included in device backups**; upload payload copies are not.
 - A capture creates one delivery per enabled, matching destination, atomically with saving it. Statuses: *pending → preparing → uploading → delivered*; on a transient failure *retryScheduled*; on a permanent one *failed* (fix the destination, tap Retry).
 - Delivery counts only on a 2xx response. Semantics are **at-least-once**: de-duplicate on `Idempotency-Key`. Exactly-once processing is the receiver's job.
-- Captures are never deleted after delivery.
+- Captures are kept after delivery by default. The optional **Auto-Delete Delivered Captures** setting (off by default) removes captures older than 30 days that were delivered successfully to at least one destination. Undelivered captures are never auto-deleted.
 
 ## Known iOS limitations
 - Background execution is best-effort. `BGAppRefreshTask` runs when iOS decides (maybe hours later, maybe never). The reliable mechanism is the background `URLSession`, which the system runs after the app is suspended.

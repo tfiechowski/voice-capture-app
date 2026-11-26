@@ -404,3 +404,55 @@ struct FolderTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: env.folderRoot.path).count == 1)
     }
 }
+
+@Suite("Auto-cleanup of delivered captures")
+struct AutoCleanupTests {
+    private let day: TimeInterval = 86_400
+
+    @Test func deletesOldCapturesDeliveredToAtLeastOneDestinationAndKeepsTheRest() async throws {
+        let env = try TestEnv(); defer { env.cleanup() }
+        let a = try await env.addWebhook("A", url: "https://example.com/a")
+        let b = try await env.addWebhook("B", url: "https://example.com/b")
+
+        // Delivered to A, failed on B: qualifies (one success is enough).
+        let partial = try await env.service.saveText("delivered to one")
+        // Delivered nowhere (failed on both): must be kept.
+        let undelivered = try await env.service.saveText("never delivered")
+        #expect(await waitForUploads(env, 4))
+
+        func delivery(_ capture: UUID, _ dest: Destination) async throws -> DeliverySnapshot {
+            try #require(await deliveries(env, capture).first { $0.destinationID == dest.id })
+        }
+        env.mock.complete(try await delivery(partial.id, a).id, TransportResult(statusCode: 200))
+        env.mock.complete(try await delivery(partial.id, b).id, TransportResult(statusCode: 400))
+        env.mock.complete(try await delivery(undelivered.id, a).id, TransportResult(statusCode: 400))
+        env.mock.complete(try await delivery(undelivered.id, b).id, TransportResult(statusCode: 400))
+        #expect(await waitForStatus(env, try await delivery(partial.id, a).id, .delivered))
+        #expect(await waitForStatus(env, try await delivery(undelivered.id, b).id, .failed))
+
+        // Nothing is old enough yet.
+        #expect(await env.service.deleteDeliveredCaptures(olderThanDays: 30, now: Date().addingTimeInterval(29 * day)) == 0)
+        #expect(try await env.store.capture(partial.id) != nil)
+
+        // After 31 days only the delivered one goes.
+        #expect(await env.service.deleteDeliveredCaptures(olderThanDays: 30, now: Date().addingTimeInterval(31 * day)) == 1)
+        #expect(try await env.store.capture(partial.id) == nil)
+        #expect(try await env.store.capture(undelivered.id) != nil)
+    }
+
+    @Test func deletesAudioFileAndNeverTouchesDraftsOrUndeliveredVoice() async throws {
+        let env = try TestEnv(); defer { env.cleanup() }
+        let hook = try await env.addWebhook()
+        let voice = try await env.makeVoice()
+        #expect(await waitForUploads(env, 1))
+        let path = try #require(voice.audioRelativePath)
+        let draftID = try await env.store.saveDraft("unfinished", id: nil)
+
+        env.mock.complete(try #require(await deliveries(env, voice.id).first { $0.destinationID == hook.id }).id, TransportResult(statusCode: 200))
+        #expect(await waitUntil { (try? await env.store.counts())?.delivered == 1 })
+
+        #expect(await env.service.deleteDeliveredCaptures(olderThanDays: 30, now: Date().addingTimeInterval(60 * day)) == 1)
+        #expect(!env.files.fileExists(path))
+        #expect(try await env.store.draft()?.id == draftID)
+    }
+}

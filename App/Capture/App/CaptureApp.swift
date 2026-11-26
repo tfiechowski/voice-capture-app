@@ -22,7 +22,7 @@ struct CaptureApp: App {
             case .active:
                 deps.router.sceneDidBecomeActive()
                 deps.deliveryCoordinator.kick()      // retry eligible deliveries on foreground
-                Task { await deps.library.reload() }
+                Task { await deps.library.reload(); await deps.runAutoCleanupIfEnabled() }
             case .inactive, .background:
                 deps.router.sceneDidResignActive()
                 if phase == .background { BackgroundTasks.scheduleRefresh(earliest: nil) }

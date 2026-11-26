@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.automaticDelivery) private var automatic = true
     @AppStorage(SettingsKeys.recordingQuality) private var quality = RecordingQuality.standard.rawValue
     @AppStorage(SettingsKeys.haptics) private var haptics = true
+    @AppStorage(SettingsKeys.autoCleanup) private var autoCleanup = false
     @State private var confirmDeleteAll = false
     @State private var editing: DestinationEditorView.Target?
 
@@ -73,7 +74,11 @@ struct SettingsView: View {
     }
 
     private var storageSection: some View {
-        Section("Storage") {
+        Section {
+            Toggle("Auto-Delete Delivered Captures", isOn: Binding(get: { autoCleanup }, set: { v in
+                autoCleanup = v
+                if v { Task { await deps.runAutoCleanupIfEnabled() } }
+            }))
             LabeledContent("Captures", value: "\(library.rows.count)")
             LabeledContent("Audio", value: library.audioBytes.formatted(.byteCount(style: .file)))
             let urls = library.rows.compactMap { $0.capture.audioRelativePath }.filter { deps.files.fileExists($0) }.map { deps.files.url(forRelativePath: $0) }
@@ -84,6 +89,8 @@ struct SettingsView: View {
                         Task { for row in library.rows { await deps.captureService.deleteCapture(row.id) } }
                     }
                 } message: { Text("Anything not yet delivered (\(library.counts.pending + library.counts.failed) waiting or failed) will be lost.") }
+        } header: { Text("Storage") } footer: {
+            Text("When on, captures older than \(SettingsKeys.autoCleanupDays) days are deleted from this iPhone once they have been delivered successfully to at least one destination. Captures that were never delivered are kept. Turning this on deletes any that already qualify.")
         }
     }
 
