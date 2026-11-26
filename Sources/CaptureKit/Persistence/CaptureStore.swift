@@ -25,6 +25,9 @@ public struct DeliveryCounts: Sendable, Equatable {
     public var pending = 0   // pending, preparing, uploading, retryScheduled
     public var failed = 0
     public var delivered = 0
+    public init(pending: Int = 0, failed: Int = 0, delivered: Int = 0) {
+        self.pending = pending; self.failed = failed; self.delivered = delivered
+    }
 }
 
 /// The single writer for capture, destination and delivery state.
