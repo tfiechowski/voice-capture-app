@@ -13,9 +13,6 @@ No accounts, no cloud, no analytics, no AI, no third-party code.
 
 </div>
 
-> [!WARNING]
-> **Not yet verified on a device.** The delivery, persistence and retry logic is tested on macOS (79 passing tests), but the iPhone app itself has never been compiled for iOS or run. Expect to fix a few compile errors on first build. Details in [Project status](#project-status).
-
 ---
 
 ## Why
@@ -124,14 +121,15 @@ Capture is free software, licensed under the [GNU General Public License v3.0](L
 
 ## Project status
 
-This code was written in an environment with **no Xcode, no iOS SDK and no simulator**. The delivery, persistence, retry and recovery logic lives in a Swift package (`CaptureKit`) that **builds and is tested on macOS**. The iPhone app (SwiftUI screens, microphone, App Intents, background URLSession wiring) was typechecked against the real `CaptureKit` on macOS with iOS-only symbols stubbed, but **never compiled for iOS or run**. Treat every item in [`docs/DEVICE_TEST_CHECKLIST.md`](docs/DEVICE_TEST_CHECKLIST.md) as unverified.
+The app builds and runs on a physical iPhone, installed through a developer profile (not on the App Store). The delivery, persistence, retry and recovery logic lives in a Swift package (`CaptureKit`) that **builds and is tested on macOS**. The device-only behaviours (background `URLSession`, Action Button, locked-screen recording, file providers and so on) still need a systematic pass: [`docs/DEVICE_TEST_CHECKLIST.md`](docs/DEVICE_TEST_CHECKLIST.md) lists them, and until an item is ticked there, treat it as unverified.
 
 | Area | Status |
 |---|---|
 | State transitions, retry/backoff, error classification, idempotency, JSON/Markdown/multipart/Base64, filenames, destination filtering/validation, persistence, drafts | ✅ automated (macOS) |
 | Capture → queue; webhook success; 503 retry with same key; auth failure; two destinations; relaunch; reconciliation of tasks/state; missing files; destination changes; folder delivery | ✅ automated (mock transport + real localhost HTTP) |
 | Interrupted-recording recovery logic (real M4A files generated in tests) | ✅ automated |
-| iOS compile, UI, microphone, App Intents, Action Button, background URLSession, BGTask, Keychain on device, file providers, accessibility | ⬜ **not verified**: see checklist |
+| Builds and runs on a physical iPhone | ✅ manually verified |
+| UI, microphone, App Intents, Action Button, background URLSession, BGTask, Keychain on device, file providers, accessibility | ⬜ **not systematically verified**: see checklist |
 
 Run the core tests without Xcode (macOS):
 ```bash
@@ -181,7 +179,7 @@ PLAN.md                  Plan and honest status
 ```
 
 ## Next steps
-1. Build in Xcode, fix any compile errors, walk the device checklist.
+1. Walk the device checklist and record the results.
 2. Make interrupted recordings fully recoverable: record to CAF (crash-tolerant) and convert to M4A on finalize.
 3. Network-reachability hint to wake retries sooner; per-destination send history.
 4. Optional WidgetKit control for one-tap recording (iOS 18 Control Center control).
