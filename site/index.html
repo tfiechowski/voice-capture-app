@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capture: voice notes straight to your own backend</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0} a{color:inherit} a:hover{color:oklch(0.57 0.2 29)} html{scroll-behavior:smooth}</style>
+</helmet>
+<div ref="{{ rootRef }}" style="color-scheme: {{ scheme }}; --bg: light-dark(oklch(0.985 0.004 85), oklch(0.165 0.004 85)); --panel: light-dark(oklch(1 0 0), oklch(0.205 0.005 85)); --ink: light-dark(oklch(0.2 0.006 85), oklch(0.94 0.005 85)); --muted: light-dark(oklch(0.47 0.008 85), oklch(0.7 0.006 85)); --line: light-dark(oklch(0.88 0.006 85), oklch(0.31 0.005 85)); --accent: light-dark(oklch(0.57 0.2 29), oklch(0.69 0.18 31)); --code-bg: light-dark(oklch(0.2 0.006 85), oklch(0.12 0.004 85)); --code-ink: oklch(0.92 0.005 85); --code-dim: oklch(0.66 0.008 85); --code-hi: oklch(0.74 0.15 31); container-type: inline-size; background: var(--bg); color: var(--ink); font-family: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;">
+
+<header style="position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 14px clamp(20px, 5cqi, 48px); display: flex; align-items: center; gap: 24px;">
+    <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; letter-spacing: -.01em;">
+      <span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink);"></span></span>
+      Capture
+    </a>
+    <sc-if value="{{ wideNav }}" hint-placeholder-val="{{ true }}">
+      <nav style="display: flex; gap: 24px; font-size: 14px; color: var(--muted);">
+        <a href="How It Works.dc.html" style="text-decoration: none;">How it works</a>
+        <a href="#payload" style="text-decoration: none;">Payload</a>
+        <a href="#privacy" style="text-decoration: none;">Privacy</a>
+        <a href="#start" style="text-decoration: none;">Get started</a>
+      </nav>
+    </sc-if>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+      <button onClick="{{ toggleTheme }}" style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; cursor: pointer;">{{ themeLabel }}</button>
+      <a href="https://github.com/tfiechowski/voice-capture-app" style="font: 500 13px/1 'Geist Mono', ui-monospace, monospace; text-decoration: none; color: var(--bg); background: var(--ink); border-radius: 8px; padding: 10px 12px;">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<section id="top" style="max-width: 1200px; margin: 0 auto; padding: clamp(48px, 9cqi, 120px) clamp(20px, 5cqi, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(48px, 6cqi, 72px); align-items: center;">
+  <div style="display: flex; flex-direction: column; gap: 28px;">
+    <span style="display: flex; align-items: center; gap: 10px; font: 500 12px/1.4 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);"><span style="flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);"></span>Privacy-first infrastructure for personal AI</span>
+    <sc-if value="{{ hA }}" hint-placeholder-val="{{ true }}"><h1 style="margin: 0; font-size: clamp(38px, 5.4cqi, 66px); line-height: 1.03; font-weight: 500; letter-spacing: -.035em; text-wrap: balance;">Your thoughts, straight to your own backend. <span style="color: var(--muted);">Nobody in between.</span></h1></sc-if>
+    <sc-if value="{{ hB }}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font-size: clamp(42px, 6.4cqi, 80px); line-height: 1; font-weight: 500; letter-spacing: -.04em; text-wrap: balance;">The private first mile for your <span style="color: var(--muted);">personal AI.</span></h1></sc-if>
+    <sc-if value="{{ hC }}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font-size: clamp(40px, 6cqi, 76px); line-height: 1.02; font-weight: 500; letter-spacing: -.04em; display: flex; flex-direction: column;"><span>Speak it.</span><span>Ship it to your server.</span><span style="color: var(--accent);">Keep it yours.</span></h1></sc-if>
+    <p style="margin: 0; max-width: 34em; font-size: clamp(17px, 1.6cqi, 19px); color: var(--muted); text-wrap: pretty;">One tap to capture voice or text. Delivered to your webhook or folder. No accounts, no cloud, no third-party AI. Just Apple frameworks and code you can read.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+      <a aria-disabled="true" style="cursor: default; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500;">Get it on the App Store <span style="font-family: 'Geist Mono', monospace;">↗</span></a>
+      <a href="https://github.com/tfiechowski/voice-capture-app" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500;">Build it from source</a>
+    </div>
+    <a href="#payload" style="font: 500 13px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted); text-decoration: none; margin-top: -12px;">See the payload ↓</a>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: center;">
+    <div style="flex: none; width: clamp(138px, 19cqi, 220px); aspect-ratio: 9 / 19; box-sizing: border-box; border-radius: clamp(26px, 3.6cqi, 40px); padding: 7px; background: oklch(0.24 0.004 85); border: 1px solid var(--line); box-shadow: 0 30px 60px -30px oklch(0.2 0.01 85 / .45);">
+      <div style="height: 100%; border-radius: clamp(20px, 3cqi, 33px); background: oklch(0.13 0.003 85); color: oklch(0.92 0.005 85); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14% 10% 12%; box-sizing: border-box;">
+        <span style="font: 500 10px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; color: oklch(0.66 0.008 85);">● REC · ON DEVICE</span>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 14%; width: 100%;">
+          <span style="font: 400 clamp(20px, 2.6cqi, 28px)/1 'Geist Mono', ui-monospace, monospace; letter-spacing: -.02em;">00:12</span>
+          <div style="width: 72%; aspect-ratio: 1; border-radius: 50%; border: 3px solid oklch(0.69 0.18 31); box-sizing: border-box; display: flex; align-items: center; justify-content: center;">
+            <div style="width: 78%; aspect-ratio: 1; border-radius: 50%; background: oklch(0.62 0.2 29); display: flex; align-items: center; justify-content: center;"><span style="width: 30%; aspect-ratio: 1; border-radius: 5px; background: oklch(0.98 0.004 85);"></span></div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; width: 100%; font: 500 10px/1 'Geist Mono', ui-monospace, monospace; color: oklch(0.66 0.008 85);"><span>pause</span><span>done</span></div>
+      </div>
+    </div>
+    <div style="flex: 1; min-width: 44px; max-width: 200px; position: relative; height: 2px; background: var(--accent);">
+      <span style="position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 500 10.5px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted); white-space: nowrap;">POST</span>
+      <span style="position: absolute; left: 0; right: 0; top: 10px; text-align: center; font: 500 10.5px/1.3 'Geist Mono', ui-monospace, monospace; color: var(--muted);">no stops</span>
+      <span style="position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent;"></span>
+    </div>
+    <div style="flex: none; width: clamp(112px, 14cqi, 168px); display: flex; flex-direction: column; gap: 10px;">
+      <div style="border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); color: var(--code-ink); font: 400 clamp(9.5px, 1cqi, 11.5px)/1.7 'Geist Mono', ui-monospace, monospace; padding: 10px 12px; overflow: hidden;">
+        <div style="color: var(--code-dim);">$ tail -f inbox</div>
+        <div style="white-space: nowrap;">← 7f3c.m4a</div>
+        <div style="white-space: nowrap;">← note.md</div>
+        <div style="color: var(--code-hi);">204 stored</div>
+      </div>
+      <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); text-align: center;">your backend</span>
+    </div>
+  </div>
+</section>
+
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+
+<section id="pipeline" style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: flex; flex-direction: column; gap: 48px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px 48px; align-items: end;">
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">01 / The pipeline</span>
+        <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em;">Every stage is yours.</h2>
+      </div>
+      <p style="margin: 0; max-width: 32em; color: var(--muted); font-size: 17px; text-wrap: pretty;">Capture covers the first mile: the phone in your pocket. It hands each note to an endpoint you run. What happens after that is your code.</p>
+    </div>
+    <dc-import name="Pipeline Diagram" theme="{{ theme }}" hint-size="100%,520px"></dc-import>
+  </div>
+</section>
+
+<section style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px; align-items: start;">
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">02 / What's not in the box</span>
+      <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em; text-wrap: balance;">The shortest feature list we could write.</h2>
+      <p style="margin: 0; max-width: 30em; color: var(--muted); font-size: 17px; text-wrap: pretty;">These aren't settings you can switch off. The code for them doesn't exist. Nothing to opt out of, nothing to audit for, nothing to leak.</p>
+    </div>
+    <div style="border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden;">
+      <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);"><span>capture / manifest</span><span>6 of 6 absent</span></div>
+      <div style="display: flex; flex-direction: column; padding: 8px 20px 12px; font: 400 clamp(14px, 1.5cqi, 16px)/1 'Geist Mono', ui-monospace, monospace;">
+        <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 0;"><span style="text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px;">Account</span><span style="flex: 1; border-bottom: 1px dotted var(--line);"></span><span style="color: var(--accent);">none</span></div>
+        <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 0;"><span style="text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px;">Capture server</span><span style="flex: 1; border-bottom: 1px dotted var(--line);"></span><span style="color: var(--accent);">none</span></div>
+        <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 0;"><span style="text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px;">Analytics</span><span style="flex: 1; border-bottom: 1px dotted var(--line);"></span><span style="color: var(--accent);">none</span></div>
+        <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 0;"><span style="text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px;">Telemetry</span><span style="flex: 1; border-bottom: 1px dotted var(--line);"></span><span style="color: var(--accent);">none</span></div>
+        <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 0;"><span style="text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px;">AI or transcription vendor</span><span style="flex: 1; border-bottom: 1px dotted var(--line);"></span><span style="color: var(--accent);">none</span></div>
+        <div style="display: flex; align-items: baseline; gap: 12px; padding: 14px 0;"><span style="text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px;">Third-party SDKs</span><span style="flex: 1; border-bottom: 1px dotted var(--line);"></span><span style="color: var(--accent);">0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: flex; flex-direction: column; gap: 48px;">
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">03 / How capture works</span>
+      <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em;">Press. Speak. Done.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 40px 32px;">
+      <div style="display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--accent); padding-top: 22px; position: relative;">
+        <span style="position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);"></span>
+        <span style="font: 500 13px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);">01</span>
+        <span style="font-size: 22px; font-weight: 500; letter-spacing: -.015em;">Press the Action Button</span>
+        <p style="margin: 0; color: var(--muted); text-wrap: pretty;">Or ask Siri, use Back Tap, or tap the big button in the app. Recording starts from the lock screen.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--accent); padding-top: 22px; position: relative;">
+        <span style="position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);"></span>
+        <span style="font: 500 13px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);">02</span>
+        <span style="font-size: 22px; font-weight: 500; letter-spacing: -.015em;">Speak or type</span>
+        <p style="margin: 0; color: var(--muted); text-wrap: pretty;">Pause and resume while you think. Written drafts autosave as you go, so a phone call won't cost you a sentence.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--accent); padding-top: 22px; position: relative;">
+        <span style="position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);"></span>
+        <span style="font: 500 13px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);">03</span>
+        <span style="font-size: 22px; font-weight: 500; letter-spacing: -.015em;">Saved first, then delivered</span>
+        <p style="margin: 0; color: var(--muted); text-wrap: pretty;">The note is written to your phone before anything touches the network. Then it goes to every destination you've set up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="border-top: 1px solid var(--line); background: var(--panel);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: flex; flex-direction: column; gap: 56px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px 48px; align-items: end;">
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">04 / Reliability</span>
+        <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em;">Never loses a note.</h2>
+      </div>
+      <p style="margin: 0; max-width: 32em; color: var(--muted); font-size: 17px; text-wrap: pretty;">Your server will be down sometimes. You'll be on a train. Neither costs you a thought.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 36px 0;">
+      <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 28px;">
+        <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent);"></span><span style="flex: 1; height: 2px; background: var(--accent);"></span></div>
+        <span style="font-size: 18px; font-weight: 500;">Saved on device first</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Written to local storage before any network call is made.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 28px;">
+        <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box;"></span><span style="flex: 1; height: 0; border-top: 2px dashed var(--accent);"></span></div>
+        <span style="font-size: 18px; font-weight: 500;">Offline queue</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">No signal? Captures wait in order until there is one.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 28px;">
+        <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box;"></span><span style="flex: 1; height: 2px; background: var(--accent);"></span></div>
+        <span style="font-size: 18px; font-weight: 500;">Automatic retries</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Backoff until your endpoint answers with a 2xx.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 28px;">
+        <div style="display: flex; align-items: center;"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent);"></span></div>
+        <span style="font-size: 18px; font-weight: 500;">Nothing auto-deleted</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Unless you opt in. Even then, only captures that were already delivered.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="payload" style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 56px; align-items: start;">
+    <div style="display: flex; flex-direction: column; gap: 28px;">
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">05 / Built for pipelines</span>
+        <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em; text-wrap: balance;">It's an HTTP request. You already know what to do with it.</h2>
+      </div>
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line);"><span style="font: 500 13px/1.5 'Geist Mono', ui-monospace, monospace;">Formats</span><span style="color: var(--muted); text-wrap: pretty;">Text as plain text, Markdown with front matter, or JSON. Voice as multipart, raw M4A, JSON + Base64, or M4A with a JSON sidecar.</span></div>
+        <div style="display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line);"><span style="font: 500 13px/1.5 'Geist Mono', ui-monospace, monospace;">Delivery</span><span style="color: var(--muted); text-wrap: pretty;">At least once. Each capture keeps the same Idempotency-Key across retries, so your endpoint can dedupe.</span></div>
+        <div style="display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line);"><span style="font: 500 13px/1.5 'Geist Mono', ui-monospace, monospace;">Retries</span><span style="color: var(--muted); text-wrap: pretty;">Exponential backoff. Honors Retry-After when your server sends it.</span></div>
+        <div style="display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);"><span style="font: 500 13px/1.5 'Geist Mono', ui-monospace, monospace;">Destinations</span><span style="color: var(--muted); text-wrap: pretty;">As many as you like. Each one tracks its own delivery status.</span></div>
+      </div>
+      <a href="How It Works.dc.html#payloads" style="font: 500 14px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent); text-decoration: none;">Full payload reference →</a>
+    </div>
+    <div style="border-radius: 14px; background: var(--code-bg); color: var(--code-ink); overflow: hidden; border: 1px solid var(--line);">
+      <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid oklch(0.3 0.005 85); font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--code-dim);"><span>voice · multipart/form-data</span><span>example</span></div>
+      <pre style="margin: 0; padding: 18px; overflow-x: auto; font: 400 clamp(11.5px, 1.1cqi, 13px)/1.7 'Geist Mono', ui-monospace, monospace; white-space: pre;"><span style="color: var(--code-hi);">POST</span> /capture HTTP/1.1
+<span style="color: var(--code-dim);">Host:</span> home.example.net
+<span style="color: var(--code-dim);">Authorization:</span> Bearer ••••••••••••••••
+<span style="color: var(--code-dim);">Idempotency-Key:</span> <span style="color: var(--code-hi);">7f3c9a2e-41d8-4b6e-9a0c-2d5e8b1f6a47</span>
+<span style="color: var(--code-dim);">Content-Type:</span> multipart/form-data; boundary=cap
+
+<span style="color: var(--code-dim);">--cap
+Content-Disposition: form-data; name="metadata"
+Content-Type: application/json</span>
+
+{
+  "id": "7f3c9a2e-41d8-4b6e-9a0c-2d5e8b1f6a47",
+  "kind": "voice",
+  "created_at": "2026-12-07T08:14:22Z",
+  "duration_s": 48.2,
+  "attempt": 1
+}
+<span style="color: var(--code-dim);">--cap
+Content-Disposition: form-data; name="audio"; filename="7f3c9a2e.m4a"
+Content-Type: audio/mp4</span>
+
+&lt;48.2 s of AAC audio&gt;
+<span style="color: var(--code-dim);">--cap--</span></pre>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 56px; align-items: start;">
+    <div style="display: flex; flex-direction: column; gap: 28px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">06 / Verifiable privacy</span>
+      <h2 style="margin: 0; font-size: clamp(40px, 6cqi, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em;">Don't trust us.<br><span style="color: var(--accent);">Read the code.</span></h2>
+      <div style="border-radius: 12px; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); overflow: hidden;">
+        <pre style="margin: 0; padding: 16px 18px; overflow-x: auto; font: 400 clamp(11.5px, 1.1cqi, 13px)/1.7 'Geist Mono', ui-monospace, monospace;"><span style="color: var(--code-dim);">$ grep -rh "^import " --include="*.swift" . | sort -u</span>
+import AVFoundation
+import AppIntents
+import Foundation
+import Security
+import SwiftUI</pre>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column;">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 22px 0; border-top: 1px solid var(--line);"><span style="font-size: 19px; font-weight: 500;">Apple frameworks only</span><span style="color: var(--muted); text-wrap: pretty;">No packages, no pods, no vendored binaries. Every import is from the iOS SDK.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 22px 0; border-top: 1px solid var(--line);"><span style="font-size: 19px; font-weight: 500;">CI rejects new dependencies</span><span style="color: var(--muted); text-wrap: pretty;">A check fails any change that adds one. It stays this way by default, not by promise.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 22px 0; border-top: 1px solid var(--line);"><span style="font-size: 19px; font-weight: 500;">Credentials in the Keychain</span><span style="color: var(--muted); text-wrap: pretty;">Tokens for your endpoints never sit in plain files or defaults.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);"><span style="font-size: 19px; font-weight: 500;">Source available</span><span style="color: var(--muted); text-wrap: pretty;">Read it, audit it, build it for yourself. Licensed under FSL: use it freely, just don't sell a copy. Each release becomes Apache 2.0 after two years.</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: flex; flex-direction: column; gap: 48px;">
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">07 / What people build on it</span>
+      <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em;">Capture is the first mile. <span style="color: var(--muted);">The rest is up to you.</span></h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+        <span style="font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--accent);">voice → whisper.cpp → local LLM → journal/</span>
+        <span style="font-size: 20px; font-weight: 500; letter-spacing: -.01em;">Personal LLM journal</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Talk through your day on the walk home. Your server transcribes it; your model writes the entry.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+        <span style="font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--accent);">text → iCloud Drive/Vault/Inbox/</span>
+        <span style="font-size: 20px; font-weight: 500; letter-spacing: -.01em;">Second-brain inbox</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Point Capture at your Obsidian or Logseq folder. Notes land as Markdown with front matter.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+        <span style="font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--accent);">voice → n8n → Home Assistant</span>
+        <span style="font-size: 20px; font-weight: 500; letter-spacing: -.01em;">Agent trigger</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">"Start the backup and turn off the office lights." A voice command to your home server.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+        <span style="font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--accent);">text → webhook → SQLite → Ollama</span>
+        <span style="font-size: 20px; font-weight: 500; letter-spacing: -.01em;">Daily log for a local model</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Small notes through the day become context for the model you run at night.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+        <span style="font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--accent);">voice + JSON → Postgres</span>
+        <span style="font-size: 20px; font-weight: 500; letter-spacing: -.01em;">Meeting and idea capture</span>
+        <p style="margin: 0; color: var(--muted); font-size: 15px; text-wrap: pretty;">Grab it in the hallway, file it in your self-hosted database with timestamps intact.</p>
+      </div>
+      <a href="How It Works.dc.html" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 24px; border: 1.5px dashed var(--line); border-radius: 14px; text-decoration: none; color: var(--ink);">
+        <span style="font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">capture → ?</span>
+        <span style="font-size: 20px; font-weight: 500; letter-spacing: -.01em;">Your pipeline</span>
+        <span style="font: 500 14px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">Read the webhook docs →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="start" style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 56px; align-items: start;">
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">08 / Get started</span>
+      <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em; text-wrap: balance;">Install it. Or build it and read it first.</h2>
+      <p style="margin: 0; max-width: 32em; color: var(--muted); font-size: 17px; text-wrap: pretty;">Capture is on the App Store. Same app, same code, same empty list of servers. If you'd rather verify than trust, build it yourself: you can read every line that touches your content before it runs on your phone.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;"><a aria-disabled="true" style="cursor: default; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500;">Get it on the App Store <span style="font-family: 'Geist Mono', monospace;">↗</span></a></div>
+      
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">Or build from source</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; font: 400 13px/1 'Geist Mono', ui-monospace, monospace;"> <span style="padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;">Mac + Xcode</span> <span style="padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;">iPhone on iOS 18+</span> <span style="padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;">Free Apple ID works</span> </div>
+      <div style="border-radius: 14px; background: var(--code-bg); color: var(--code-ink); overflow: hidden; border: 1px solid var(--line);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-bottom: 1px solid oklch(0.3 0.005 85); font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--code-dim);"><span>terminal</span><button onClick="{{ copySetup }}" style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--code-ink); background: transparent; border: 1px solid oklch(0.34 0.005 85); border-radius: 7px; padding: 8px 10px; cursor: pointer;">{{ copyLabel }}</button></div>
+        <pre style="margin: 0; padding: 18px; overflow-x: auto; font: 400 clamp(12px, 1.2cqi, 14px)/1.9 'Geist Mono', ui-monospace, monospace;"><span style="color: var(--code-dim);">$</span> git clone https://github.com/tfiechowski/voice-capture-app.git &amp;&amp; cd voice-capture-app
+<span style="color: var(--code-dim);">$</span> brew install xcodegen
+<span style="color: var(--code-dim);">$</span> xcodegen generate
+<span style="color: var(--code-dim);">$</span> open Capture.xcodeproj</pre>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">Then pick your iPhone as the run destination and press ⌘R. <a href="How It Works.dc.html#setup" style="color: var(--accent); text-decoration: none;">Full setup →</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 10cqi, 128px) clamp(20px, 5cqi, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 32px 56px; align-items: start;">
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">09 / FAQ</span>
+      <h2 style="margin: 0; font-size: clamp(32px, 4.4cqi, 54px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em;">Questions</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; border-bottom: 1px solid var(--line);">
+      <details open style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Why use the App Store version instead of building it myself?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">Same code either way. The difference is signing. Without a paid Apple Developer Program membership ($99 a year), an app you build yourself only runs on your phone for 7 days. After that you have to rebuild and reinstall it from Xcode.</p>
+          <p style="margin: 0;">The App Store version stays installed and updates itself. If you already pay for the developer program, building from source works just as well.</p>
+        </div>
+      </details>
+      <details style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Does the App Store version send anything to you?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">No. It connects only to the destinations you add. Its App Store privacy label says "Data Not Collected".</p>
+          <p style="margin: 0;">Check it yourself: open <span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; color: var(--ink);">Settings → Privacy &amp; Security → App Privacy Report</span>. It lists every domain Capture has contacted. You should see only yours.</p>
+        </div>
+      </details>
+      <details style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Does Capture transcribe my audio?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">No. It sends the audio file as recorded. Transcription is whatever you run on your side: Whisper, whisper.cpp, or anything else. That's the point. Your voice never passes through a speech service you didn't choose.</p>
+        </div>
+      </details>
+      <details style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Do I need a server?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">No. A folder in Files or iCloud Drive works as a destination. Point it at your Obsidian or Logseq vault and notes show up there. Add a webhook later if you want automation.</p>
+        </div>
+      </details>
+      <details style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">What happens if my server is down?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">Nothing is lost. The note is already saved on your phone. Capture retries with exponential backoff, honors Retry-After, and delivers once your server answers with a 2xx. Each destination shows its own status, so you can see what's pending.</p>
+        </div>
+      </details>
+      <details style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Does it work offline?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">Yes. Recording and writing need no connection. Captures wait in a queue and go out when you're back online.</p>
+        </div>
+      </details>
+      <details style="border-top: 1px solid var(--line);">
+        <summary style="list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 22px 0; cursor: pointer; font-size: 19px; font-weight: 500; letter-spacing: -.01em;">What exactly gets sent?<span style="flex: none; font: 400 18px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">+</span></summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 0 24px; max-width: 36em; color: var(--muted); text-wrap: pretty;">
+          <p style="margin: 0;">The note itself (text or M4A audio) plus a little metadata: an ID, when it was created, and for voice, the duration. Headers carry your bearer token and an Idempotency-Key. Nothing about your device or location.</p>
+          <a href="How It Works.dc.html#payloads" style="font: 500 14px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent); text-decoration: none;">See every payload format →</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 56px clamp(20px, 5cqi, 48px) 40px; display: flex; flex-direction: column; gap: 48px;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px;">
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; align-items: center; gap: 10px; font-weight: 600;">
+          <span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink);"></span></span>Capture
+        </div>
+        <span style="max-width: 18em; font-size: clamp(20px, 2.2cqi, 26px); line-height: 1.2; font-weight: 500; letter-spacing: -.02em; color: var(--muted);">Privacy-first infrastructure for personal AI.</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 40px 64px; font-size: 14px;">
+        <div style="display: flex; flex-direction: column; gap: 10px;"><span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Project</span><a aria-disabled="true" style="cursor: default; text-decoration: none;">App Store</a><a href="https://github.com/tfiechowski/voice-capture-app" style="text-decoration: none;">GitHub</a><a href="https://fsl.software/" style="text-decoration: none;">FSL license</a></div>
+        <div style="display: flex; flex-direction: column; gap: 10px;"><span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Docs</span><a href="How It Works.dc.html" style="text-decoration: none;">How it works</a><a href="How It Works.dc.html#delivery" style="text-decoration: none;">Webhooks</a><a href="How It Works.dc.html#architecture" style="text-decoration: none;">Architecture</a></div>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--line); font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">
+      <span>No cookies, no trackers on this site either.</span>
+      <span>Capture is source available under FSL-1.1-Apache-2.0. Not affiliated with Apple.</span>
+    </div>
+  </div>
+</footer>
+
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;system&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;system&quot;,&quot;tsType&quot;:&quot;'system'|'light'|'dark'&quot;},&quot;headline&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;],&quot;default&quot;:&quot;A&quot;,&quot;tsType&quot;:&quot;'A'|'B'|'C'&quot;},&quot;heroOnly&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { w: 1200, theme: null, copied: false };
+  measure = () => {
+    const el = this._el;
+    if (!el) return 0;
+    const w = el.getBoundingClientRect().width;
+    if (w > 0 && Math.abs(w - this.state.w) > 1) this.setState({ w });
+    return w;
+  };
+  rootRef = el => {
+    if (!el || el === this._el) return;
+    this._el = el;
+    this.measure();
+    this.ro && this.ro.disconnect();
+    this.ro = new ResizeObserver(() => this.measure());
+    this.ro.observe(el);
+  };
+  componentDidMount() {
+    this.onResize = () => this.measure();
+    window.addEventListener('resize', this.onResize);
+    this.timers = [0, 50, 200, 600, 1500].map(d => setTimeout(this.measure, d));
+    this.measure();
+  }
+  componentDidUpdate() { this.measure(); }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); window.removeEventListener('resize', this.onResize); (this.timers || []).forEach(clearTimeout); clearTimeout(this.t); }
+  effective(theme) {
+    if (theme !== 'system') return theme;
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'system';
+    const h = this.props.headline ?? 'A';
+    const eff = this.effective(theme);
+    return {
+      rootRef: this.rootRef,
+      theme,
+      scheme: theme === 'system' ? 'light dark' : theme,
+      themeLabel: eff === 'dark' ? 'Light' : 'Dark',
+      toggleTheme: () => this.setState({ theme: eff === 'dark' ? 'light' : 'dark' }),
+      hA: h === 'A', hB: h === 'B', hC: h === 'C',
+      full: !(this.props.heroOnly ?? false),
+      wideNav: this.state.w >= 820,
+      copyLabel: this.state.copied ? 'copied' : 'copy',
+      copySetup: () => {
+        const txt = 'git clone https://github.com/tfiechowski/voice-capture-app.git && cd voice-capture-app\nbrew install xcodegen\nxcodegen generate\nopen Capture.xcodeproj';
+        navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {});
+        this.setState({ copied: true });
+        clearTimeout(this.t);
+        this.t = setTimeout(() => this.setState({ copied: false }), 1600);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div ref="{{ rootRef }}" style="color-scheme: {{ scheme }}; --bg: light-dark(oklch(0.985 0.004 85), oklch(0.165 0.004 85)); --panel: light-dark(oklch(1 0 0), oklch(0.205 0.005 85)); --ink: light-dark(oklch(0.2 0.006 85), oklch(0.94 0.005 85)); --muted: light-dark(oklch(0.47 0.008 85), oklch(0.7 0.006 85)); --line: light-dark(oklch(0.88 0.006 85), oklch(0.31 0.005 85)); --accent: light-dark(oklch(0.57 0.2 29), oklch(0.69 0.18 31)); background: var(--bg); color: var(--ink); font-family: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 8px 0;">
+
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr) 96px minmax(0,1fr) 52px minmax(0,1.15fr); grid-template-rows: auto auto 72px auto;">
+  <div style="grid-column: 1 / 4; grid-row: 1; padding-bottom: 14px; display: flex; flex-direction: column; gap: 8px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--accent);">Your phone</span>
+    <span style="height: 7px; border: 1px solid var(--accent); border-bottom: none;"></span>
+  </div>
+  <div style="grid-column: 5 / 8; grid-row: 1; padding-bottom: 14px; display: flex; flex-direction: column; gap: 8px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--accent);">Your infrastructure</span>
+    <span style="height: 7px; border: 1px solid var(--accent); border-bottom: none;"></span>
+  </div>
+
+  <div style="grid-column: 1; grid-row: 2; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">01 · Trigger</span>
+    <span style="font-size: 19px; font-weight: 500; letter-spacing: -.01em;">One press</span>
+    <div style="display: flex; flex-direction: column; gap: 5px; font: 400 12.5px/1.4 'Geist Mono', ui-monospace, monospace; color: var(--muted);"><span>Action Button</span><span>Siri / Shortcuts</span><span>Back Tap</span><span>Tap in app</span></div>
+  </div>
+  <div style="grid-column: 2; grid-row: 2; position: relative;">
+    <span style="position: absolute; left: 0; right: 6px; top: 50%; height: 2px; margin-top: -1px; background: var(--accent);"></span>
+    <span style="position: absolute; right: 0; top: 50%; margin-top: -5px; border-left: 8px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent;"></span>
+  </div>
+  <div style="grid-column: 3; grid-row: 2; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">02 · On device</span>
+    <span style="display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 500; letter-spacing: -.01em;"><span style="width: 11px; height: 11px; border-radius: 50%; background: var(--accent);"></span>Capture</span>
+    <div style="display: flex; flex-direction: column; gap: 5px; font: 400 12.5px/1.4 'Geist Mono', ui-monospace, monospace; color: var(--muted);"><span>Records voice or text</span><span>Saved on device first</span><span>Queued until delivered</span></div>
+  </div>
+  <div style="grid-column: 4; grid-row: 2; position: relative;">
+    <span style="position: absolute; left: 0; right: 0; bottom: calc(50% + 9px); text-align: center; font: 500 10.5px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; color: var(--muted);">HTTPS</span>
+    <span style="position: absolute; left: 0; right: 6px; top: 50%; height: 2px; margin-top: -1px; background: var(--accent);"></span>
+    <span style="position: absolute; right: 0; top: 50%; margin-top: -5px; border-left: 8px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent;"></span>
+    <span style="position: absolute; left: 50%; top: 50%; bottom: 0; margin-top: 1px; border-left: 1.5px dashed var(--muted);"></span>
+  </div>
+  <div style="grid-column: 5; grid-row: 2; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">03 · Delivery</span>
+    <span style="font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Your endpoint</span>
+    <div style="display: flex; flex-direction: column; gap: 5px; font: 400 12.5px/1.4 'Geist Mono', ui-monospace, monospace; color: var(--muted);"><span>POST to your webhook</span><span>or a folder in Files</span><span>or iCloud Drive</span></div>
+  </div>
+  <div style="grid-column: 6; grid-row: 2; position: relative;">
+    <span style="position: absolute; left: 0; right: 6px; top: 50%; height: 2px; margin-top: -1px; background: var(--accent);"></span>
+    <span style="position: absolute; right: 0; top: 50%; margin-top: -5px; border-left: 8px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent;"></span>
+  </div>
+  <div style="grid-column: 7; grid-row: 2; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">04 · Your stack</span>
+    <span style="font-size: 19px; font-weight: 500; letter-spacing: -.01em;">Whatever you run</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; font: 400 12px/1 'Geist Mono', ui-monospace, monospace;">
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">local Whisper</span>
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">your LLM</span>
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">your agents</span>
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">notes vault</span>
+    </div>
+  </div>
+
+  <div style="grid-column: 4; grid-row: 3; position: relative; display: flex; align-items: center; justify-content: center;">
+    <span style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed var(--muted);"></span>
+    <span style="position: relative; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--muted); display: flex; align-items: center; justify-content: center; font: 500 14px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted); margin-left: 1px;">×</span>
+  </div>
+  <div style="grid-column: 3 / 6; grid-row: 4; justify-self: center; width: min(100%, 380px); box-sizing: border-box; border: 1.5px dashed var(--muted); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+    <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Not in the path</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px;">
+      <span>Capture servers</span><span>Third-party cloud</span><span>Vendor AI</span><span>Transcription APIs</span><span>Analytics</span>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column;">
+  <div style="background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;"><span style="color: var(--muted);">01 · Trigger</span><span style="color: var(--accent);">Your phone</span></div>
+    <span style="font-size: 18px; font-weight: 500;">One press</span>
+    <span style="font: 400 12.5px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">Action Button · Siri · Back Tap · tap</span>
+  </div>
+  <div style="height: 30px; position: relative;">
+    <span style="position: absolute; left: 27px; top: 0; bottom: 6px; width: 2px; background: var(--accent);"></span>
+    <span style="position: absolute; left: 23px; bottom: 0; border-top: 8px solid var(--accent); border-left: 5px solid transparent; border-right: 5px solid transparent;"></span>
+  </div>
+  <div style="background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;"><span style="color: var(--muted);">02 · On device</span><span style="color: var(--accent);">Your phone</span></div>
+    <span style="display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 500;"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent);"></span>Capture</span>
+    <span style="font: 400 12.5px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">Saved on device first, queued until delivered</span>
+  </div>
+  <div style="position: relative; display: flex; align-items: center; padding: 14px 0 14px 28px;">
+    <span style="position: absolute; left: 27px; top: 0; bottom: 6px; width: 2px; background: var(--accent);"></span>
+    <span style="position: absolute; left: 23px; bottom: 0; border-top: 8px solid var(--accent); border-left: 5px solid transparent; border-right: 5px solid transparent;"></span>
+    <span style="position: absolute; left: 38px; top: 12px; font: 500 10.5px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; color: var(--muted);">HTTPS</span>
+    <span style="width: 22px; border-top: 1.5px dashed var(--muted); margin-left: 2px;"></span>
+    <span style="flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted); display: flex; align-items: center; justify-content: center; font: 500 13px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);">×</span>
+    <span style="width: 14px; border-top: 1.5px dashed var(--muted);"></span>
+    <div style="flex: 1; min-width: 0; margin-top: 18px; border: 1.5px dashed var(--muted); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+      <span style="font: 500 10.5px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);">Not in the path</span>
+      <span style="font-size: 13.5px; line-height: 1.5; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px;">Capture servers, third-party cloud, vendor AI, transcription APIs, analytics</span>
+    </div>
+  </div>
+  <div style="background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;"><span style="color: var(--muted);">03 · Delivery</span><span style="color: var(--accent);">Your server</span></div>
+    <span style="font-size: 18px; font-weight: 500;">Your endpoint</span>
+    <span style="font: 400 12.5px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">Webhook, or a folder in Files / iCloud Drive</span>
+  </div>
+  <div style="height: 30px; position: relative;">
+    <span style="position: absolute; left: 27px; top: 0; bottom: 6px; width: 2px; background: var(--accent);"></span>
+    <span style="position: absolute; left: 23px; bottom: 0; border-top: 8px solid var(--accent); border-left: 5px solid transparent; border-right: 5px solid transparent;"></span>
+  </div>
+  <div style="background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;"><span style="color: var(--muted);">04 · Your stack</span><span style="color: var(--accent);">Your server</span></div>
+    <span style="font-size: 18px; font-weight: 500;">Whatever you run</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; font: 400 12px/1 'Geist Mono', ui-monospace, monospace;">
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">local Whisper</span>
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">your LLM</span>
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">your agents</span>
+      <span style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;">notes vault</span>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 28px; font: 400 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);">
+  <span style="display: flex; align-items: center; gap: 10px;"><span style="width: 30px; height: 2px; background: var(--accent);"></span>your data path</span>
+  <span style="display: flex; align-items: center; gap: 10px;"><span style="width: 30px; border-top: 1.5px dashed var(--muted);"></span>left out, not switched off</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;1200px&quot;,&quot;height&quot;:&quot;560px&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;system&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;system&quot;,&quot;tsType&quot;:&quot;'system'|'light'|'dark'&quot;}}">
+class Component extends DCLogic {
+  state = { w: 1200 };
+  measure = () => {
+    const el = this._el;
+    if (!el) return 0;
+    const w = el.getBoundingClientRect().width;
+    if (w > 0 && Math.abs(w - this.state.w) > 1) this.setState({ w });
+    return w;
+  };
+  rootRef = el => {
+    if (!el || el === this._el) return;
+    this._el = el;
+    this.measure();
+    this.ro && this.ro.disconnect();
+    this.ro = new ResizeObserver(() => this.measure());
+    this.ro.observe(el);
+  };
+  componentDidMount() {
+    this.onResize = () => this.measure();
+    window.addEventListener('resize', this.onResize);
+    this.timers = [0, 50, 200, 600, 1500].map(d => setTimeout(this.measure, d));
+    this.measure();
+  }
+  componentDidUpdate() { this.measure(); }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); window.removeEventListener('resize', this.onResize); (this.timers || []).forEach(clearTimeout); }
+  renderVals() {
+    const t = this.props.theme ?? 'system';
+    const wide = this.state.w >= 860;
+    return { rootRef: this.rootRef, scheme: t === 'system' ? 'light dark' : t, wide, narrow: !wide };
+  }
+}
+</script>
+</body>
+</html>

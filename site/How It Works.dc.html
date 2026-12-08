@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Capture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0} a{color:inherit} a:hover{color:oklch(0.57 0.2 29)} html{scroll-behavior:smooth}</style>
+</helmet>
+<div ref="{{ rootRef }}" style="color-scheme: {{ scheme }}; --bg: light-dark(oklch(0.985 0.004 85), oklch(0.165 0.004 85)); --panel: light-dark(oklch(1 0 0), oklch(0.205 0.005 85)); --ink: light-dark(oklch(0.2 0.006 85), oklch(0.94 0.005 85)); --muted: light-dark(oklch(0.47 0.008 85), oklch(0.7 0.006 85)); --line: light-dark(oklch(0.88 0.006 85), oklch(0.31 0.005 85)); --accent: light-dark(oklch(0.57 0.2 29), oklch(0.69 0.18 31)); --code-bg: light-dark(oklch(0.2 0.006 85), oklch(0.12 0.004 85)); --code-ink: oklch(0.92 0.005 85); --code-dim: oklch(0.66 0.008 85); --code-hi: oklch(0.74 0.15 31); container-type: inline-size; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;">
+
+<header style="position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 14px clamp(20px, 5cqi, 48px); display: flex; align-items: center; gap: 16px;">
+    <a href="./" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600;">
+      <span style="width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink);"></span></span>
+      Capture
+    </a>
+    <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted);">/ docs</span>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+      <button onClick="{{ toggleTheme }}" style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; cursor: pointer;">{{ themeLabel }}</button>
+      <a href="https://github.com/tfiechowski/voice-capture-app" style="font: 500 13px/1 'Geist Mono', ui-monospace, monospace; text-decoration: none; color: var(--bg); background: var(--ink); border-radius: 8px; padding: 10px 12px;">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 5cqi, 48px); display: flex; gap: 64px; align-items: flex-start;">
+  <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+    <nav style="flex: none; width: 200px; position: sticky; top: 72px; padding: 56px 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+      <span style="font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px;">On this page</span>
+      <a href="#architecture" style="text-decoration: none; padding: 6px 0; color: var(--muted);">Architecture</a>
+      <a href="#setup" style="text-decoration: none; padding: 6px 0; color: var(--muted);">Setup</a>
+      <a href="#destinations" style="text-decoration: none; padding: 6px 0; color: var(--muted);">Destinations</a>
+      <a href="#payloads" style="text-decoration: none; padding: 6px 0; color: var(--muted);">Payload formats</a>
+      <a href="#delivery" style="text-decoration: none; padding: 6px 0; color: var(--muted);">Delivery semantics</a>
+      <a href="#receiver" style="text-decoration: none; padding: 6px 0; color: var(--muted);">A minimal receiver</a>
+      <a href="#security" style="text-decoration: none; padding: 6px 0; color: var(--muted);">Storage and security</a>
+    </nav>
+  </sc-if>
+
+  <main style="flex: 1; min-width: 0; padding: clamp(40px, 7cqi, 72px) 0 96px; display: flex; flex-direction: column; gap: 72px;">
+    <div style="display: flex; flex-direction: column; gap: 18px; max-width: 40em;">
+      <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);">How it works</span>
+      <h1 style="margin: 0; font-size: clamp(36px, 5cqi, 60px); line-height: 1.03; font-weight: 500; letter-spacing: -.035em;">From one press to your server, and nowhere else.</h1>
+      <p style="margin: 0; color: var(--muted); font-size: 18px; text-wrap: pretty;">What Capture sends, how it retries, and how to build it. If something here disagrees with the code, the code wins. File an issue.</p>
+    </div>
+
+    <section id="architecture" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">Architecture</h2>
+      <p style="margin: 0; max-width: 40em; color: var(--muted); text-wrap: pretty;">Capture is one process on your phone. It records, writes the capture to its own container, and then delivers a copy to each destination you configured. It has no server to talk to and opens no connections except to your destinations.</p>
+      <dc-import name="Pipeline Diagram" theme="{{ theme }}" hint-size="100%,520px"></dc-import>
+    </section>
+
+    <section id="setup" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">Setup</h2>
+      <p style="margin: 0; max-width: 40em; color: var(--muted); text-wrap: pretty;">Install Capture from the App Store and skip to step 04. Or build it from source so you run exactly the code you've read: you need a Mac with Xcode, an iPhone on iOS 18 or later, and an Apple ID. A free one works; builds signed with it need re-installing every 7 days.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;"><a aria-disabled="true" style="cursor: default; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; font-size: 15px;">Get it on the App Store <span style="font-family: 'Geist Mono', monospace;">↗</span></a></div>
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--line);">
+          <span style="font: 500 13px/1.6 'Geist Mono', ui-monospace, monospace; color: var(--accent);">01</span>
+          <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0;"><span style="font-weight: 500;">Clone and generate the project <span style="font: 400 12px 'Geist Mono', monospace; color: var(--muted);">· source only</span></span>
+            <pre style="margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--code-bg); color: var(--code-ink); overflow-x: auto; font: 400 13px/1.8 'Geist Mono', ui-monospace, monospace;"><span style="color: var(--code-dim);">$</span> git clone https://github.com/tfiechowski/voice-capture-app.git &amp;&amp; cd voice-capture-app
+<span style="color: var(--code-dim);">$</span> brew install xcodegen
+<span style="color: var(--code-dim);">$</span> xcodegen generate
+<span style="color: var(--code-dim);">$</span> open Capture.xcodeproj</pre></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--line);">
+          <span style="font: 500 13px/1.6 'Geist Mono', ui-monospace, monospace; color: var(--accent);">02</span>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-weight: 500;">Sign it <span style="font: 400 12px 'Geist Mono', monospace; color: var(--muted);">· source only</span></span><span style="color: var(--muted); text-wrap: pretty;">In Signing &amp; Capabilities, choose your team and change the bundle identifier to something unique to you.</span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--line);">
+          <span style="font: 500 13px/1.6 'Geist Mono', ui-monospace, monospace; color: var(--accent);">03</span>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-weight: 500;">Run on your iPhone <span style="font: 400 12px 'Geist Mono', monospace; color: var(--muted);">· source only</span></span><span style="color: var(--muted); text-wrap: pretty;">Select the phone as run destination and press ⌘R. Enable Developer Mode on the phone if iOS asks.</span></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+          <span style="font: 500 13px/1.6 'Geist Mono', ui-monospace, monospace; color: var(--accent);">04</span>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-weight: 500;">Add a destination and a trigger</span><span style="color: var(--muted); text-wrap: pretty;">Add your webhook or folder in Settings. Then assign Capture to the Action Button in iOS Settings, or set up Back Tap or a Siri phrase.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="destinations" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">Destinations</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px;">
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+          <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">webhook</span>
+          <span style="font-size: 19px; font-weight: 500;">An HTTPS endpoint you run</span>
+          <span style="color: var(--muted); font-size: 15px; text-wrap: pretty;">URL, optional bearer token (stored in the Keychain), and a format for text and for voice. Sent as POST.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);">
+          <span style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--accent);">folder</span>
+          <span style="font-size: 19px; font-weight: 500;">A folder in Files or iCloud Drive</span>
+          <span style="color: var(--muted); font-size: 15px; text-wrap: pretty;">Captures are written as files. Point it at a synced vault and your notes app picks them up.</span>
+        </div>
+      </div>
+      <p style="margin: 0; max-width: 40em; color: var(--muted); text-wrap: pretty;">Add as many as you want. Every capture goes to every enabled destination, and each one keeps its own status: pending, delivered, or failed.</p>
+    </section>
+
+    <section id="payloads" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">Payload formats</h2>
+      <p style="margin: 0; max-width: 40em; color: var(--muted); text-wrap: pretty;">Text and voice each have their own format setting per destination. Every webhook request carries <code style="font-family: 'Geist Mono', monospace; font-size: 14px; color: var(--ink);">Authorization</code> (if set) and <code style="font-family: 'Geist Mono', monospace; font-size: 14px; color: var(--ink);">Idempotency-Key</code>.</p>
+      <div style="border-radius: 14px; background: var(--code-bg); color: var(--code-ink); overflow: hidden; border: 1px solid var(--line);">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid oklch(0.3 0.005 85);">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+            <button onClick="{{ t.select }}" style="font: 500 12px/1 'Geist Mono', ui-monospace, monospace; padding: 9px 11px; border-radius: 7px; border: 1px solid {{ t.border }}; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; display: flex; gap: 6px;"><span style="color: var(--code-dim);">{{ t.group }}</span>{{ t.label }}</button>
+          </sc-for>
+        </div>
+        <div style="padding: 12px 18px; border-bottom: 1px solid oklch(0.3 0.005 85); font: 400 12.5px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--code-dim);">{{ active.note }}</div>
+        <pre style="margin: 0; padding: 18px; overflow-x: auto; font: 400 13px/1.7 'Geist Mono', ui-monospace, monospace; white-space: pre;">{{ active.code }}</pre>
+      </div>
+    </section>
+
+    <section id="delivery" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">Delivery semantics</h2>
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--line);"><span style="font: 500 14px/1.6 'Geist Mono', ui-monospace, monospace;">At least once</span><span style="color: var(--muted); grid-column: span 2; text-wrap: pretty;">A capture can arrive more than once, for example if your server stored it but the response was lost. It will not be dropped.</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--line);"><span style="font: 500 14px/1.6 'Geist Mono', ui-monospace, monospace;">Idempotency-Key</span><span style="color: var(--muted); grid-column: span 2; text-wrap: pretty;">Stable per capture and destination, identical on every retry. Store it and ignore repeats.</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--line);"><span style="font: 500 14px/1.6 'Geist Mono', ui-monospace, monospace;">Backoff</span><span style="color: var(--muted); grid-column: span 2; text-wrap: pretty;">Exponential between attempts. If you respond with Retry-After, Capture waits at least that long.</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);"><span style="font: 500 14px/1.6 'Geist Mono', ui-monospace, monospace;">Status codes</span>
+          <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 6px; font: 400 13.5px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">
+            <span><span style="color: var(--accent);">2xx</span>  delivered</span>
+            <span><span style="color: var(--ink);">408 · 429 · 5xx · network</span>  retried</span>
+            <span><span style="color: var(--ink);">other 4xx</span>  failed, shown in the app, retry by hand</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="receiver" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">A minimal receiver</h2>
+      <p style="margin: 0; max-width: 40em; color: var(--muted); text-wrap: pretty;">Python standard library only. Checks the token, dedupes on the key, stores the raw body. Put it behind your reverse proxy for TLS.</p>
+      <div style="border-radius: 14px; background: var(--code-bg); color: var(--code-ink); overflow: hidden; border: 1px solid var(--line);">
+        <div style="padding: 12px 18px; border-bottom: 1px solid oklch(0.3 0.005 85); font: 500 12px/1 'Geist Mono', ui-monospace, monospace; color: var(--code-dim);">inbox.py</div>
+        <pre style="margin: 0; padding: 18px; overflow-x: auto; font: 400 13px/1.7 'Geist Mono', ui-monospace, monospace;"><span style="color: var(--code-hi);">import</span> os, re, pathlib
+<span style="color: var(--code-hi);">from</span> http.server <span style="color: var(--code-hi);">import</span> BaseHTTPRequestHandler, HTTPServer
+
+TOKEN = os.environ["CAPTURE_TOKEN"]
+INBOX = pathlib.Path("inbox"); INBOX.mkdir(exist_ok=True)
+
+<span style="color: var(--code-hi);">class</span> Inbox(BaseHTTPRequestHandler):
+    <span style="color: var(--code-hi);">def</span> do_POST(self):
+        <span style="color: var(--code-hi);">if</span> self.headers.get("Authorization") != f"Bearer {TOKEN}":
+            <span style="color: var(--code-hi);">return</span> self.send_error(401)
+        key = self.headers.get("Idempotency-Key", "")
+        <span style="color: var(--code-hi);">if not</span> re.fullmatch(r"[\w-]{8,128}", key):
+            <span style="color: var(--code-hi);">return</span> self.send_error(400)
+        out = INBOX / key
+        <span style="color: var(--code-hi);">if not</span> out.exists():  <span style="color: var(--code-dim);"># retries reuse the key</span>
+            n = int(self.headers["Content-Length"])
+            out.write_bytes(self.rfile.read(n))
+        self.send_response(204); self.end_headers()
+
+HTTPServer(("127.0.0.1", 8787), Inbox).serve_forever()</pre>
+      </div>
+    </section>
+
+    <section id="security" style="display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 80px;">
+      <h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em;">Storage and security</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px 40px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-weight: 500;">On device first</span><span style="color: var(--muted); font-size: 15px; text-wrap: pretty;">Every capture is written to the app's container before any delivery attempt. Delivery reads from that copy.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-weight: 500;">Retention</span><span style="color: var(--muted); font-size: 15px; text-wrap: pretty;">Nothing is deleted automatically. Opt in to cleanup and it removes only captures delivered to every destination.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-weight: 500;">Keychain</span><span style="color: var(--muted); font-size: 15px; text-wrap: pretty;">Bearer tokens are stored in the iOS Keychain, not in settings files.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><span style="font-weight: 500;">No dependencies</span><span style="color: var(--muted); font-size: 15px; text-wrap: pretty;">Apple frameworks only. CI fails any change that adds a package.</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer style="border-top: 1px solid var(--line);">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 28px clamp(20px, 5cqi, 48px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font: 400 12px/1.5 'Geist Mono', ui-monospace, monospace; color: var(--muted);">
+    <span>No cookies, no trackers on this site either.</span>
+    <div style="display: flex; gap: 20px;"><a href="./" style="text-decoration: none;">Home</a><a aria-disabled="true" style="cursor: default; text-decoration: none;">App Store</a><a href="https://github.com/tfiechowski/voice-capture-app" style="text-decoration: none;">GitHub</a><span>FSL-1.1-Apache-2.0</span></div>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;system&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;system&quot;,&quot;tsType&quot;:&quot;'system'|'light'|'dark'&quot;}}">
+const ID = '7f3c9a2e-41d8-4b6e-9a0c-2d5e8b1f6a47';
+const HDR = 'POST /capture HTTP/1.1\nHost: home.example.net\nAuthorization: Bearer ••••••••••••\nIdempotency-Key: ' + ID + '\n';
+const TEXT = 'Call the framer about the print sizes before Friday.';
+const TABS = [
+  { id: 'plain', group: 'text', label: 'plain', note: 'Body is the note, nothing else. Metadata only in headers.',
+    code: HDR + 'Content-Type: text/plain; charset=utf-8\n\n' + TEXT },
+  { id: 'md', group: 'text', label: 'markdown', note: 'Markdown with YAML front matter. Same file is written for folder destinations.',
+    code: HDR + 'Content-Type: text/markdown; charset=utf-8\n\n---\nid: ' + ID + '\nkind: text\ncreated_at: 2026-12-07T08:14:22Z\n---\n\n' + TEXT },
+  { id: 'json', group: 'text', label: 'json', note: 'One JSON object.',
+    code: HDR + 'Content-Type: application/json\n\n{\n  "id": "' + ID + '",\n  "kind": "text",\n  "created_at": "2026-12-07T08:14:22Z",\n  "text": "' + TEXT + '"\n}' },
+  { id: 'multi', group: 'voice', label: 'multipart', note: 'JSON metadata part plus the M4A as a file part. The default for voice.',
+    code: HDR + 'Content-Type: multipart/form-data; boundary=cap\n\n--cap\nContent-Disposition: form-data; name="metadata"\nContent-Type: application/json\n\n{\n  "id": "' + ID + '",\n  "kind": "voice",\n  "created_at": "2026-12-07T08:14:22Z",\n  "duration_s": 48.2\n}\n--cap\nContent-Disposition: form-data; name="audio"; filename="7f3c9a2e.m4a"\nContent-Type: audio/mp4\n\n<48.2 s of AAC audio>\n--cap--' },
+  { id: 'raw', group: 'voice', label: 'raw m4a', note: 'Body is the audio file. Metadata in headers.',
+    code: HDR + 'Content-Type: audio/mp4\nX-Capture-Created-At: 2026-12-07T08:14:22Z\nX-Capture-Duration: 48.2\n\n<48.2 s of AAC audio>' },
+  { id: 'b64', group: 'voice', label: 'json + base64', note: 'For endpoints that only accept JSON. About 33% larger on the wire.',
+    code: HDR + 'Content-Type: application/json\n\n{\n  "id": "' + ID + '",\n  "kind": "voice",\n  "created_at": "2026-12-07T08:14:22Z",\n  "duration_s": 48.2,\n  "audio": {\n    "format": "m4a",\n    "base64": "AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29t…"\n  }\n}' },
+  { id: 'sidecar', group: 'voice', label: 'm4a + sidecar', note: 'Folder destinations: the audio plus a JSON file with the same name.',
+    code: 'Files/Capture/Inbox/\n├── 2026-12-07T081422Z_7f3c9a2e.m4a\n└── 2026-12-07T081422Z_7f3c9a2e.json\n\n$ cat 2026-12-07T081422Z_7f3c9a2e.json\n{\n  "id": "' + ID + '",\n  "kind": "voice",\n  "created_at": "2026-12-07T08:14:22Z",\n  "duration_s": 48.2,\n  "audio": "2026-12-07T081422Z_7f3c9a2e.m4a"\n}' }
+];
+
+class Component extends DCLogic {
+  state = { w: 1200, theme: null, tab: 'multi' };
+  measure = () => {
+    const el = this._el;
+    if (!el) return 0;
+    const w = el.getBoundingClientRect().width;
+    if (w > 0 && Math.abs(w - this.state.w) > 1) this.setState({ w });
+    return w;
+  };
+  rootRef = el => {
+    if (!el || el === this._el) return;
+    this._el = el;
+    this.measure();
+    this.ro && this.ro.disconnect();
+    this.ro = new ResizeObserver(() => this.measure());
+    this.ro.observe(el);
+  };
+  componentDidMount() {
+    this.onResize = () => this.measure();
+    window.addEventListener('resize', this.onResize);
+    this.timers = [0, 50, 200, 600, 1500].map(d => setTimeout(this.measure, d));
+    this.measure();
+  }
+  componentDidUpdate() { this.measure(); }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); window.removeEventListener('resize', this.onResize); (this.timers || []).forEach(clearTimeout); }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'system';
+    const eff = theme !== 'system' ? theme : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const tabs = TABS.map(t => {
+      const on = t.id === this.state.tab;
+      return { ...t, select: () => this.setState({ tab: t.id }),
+        bg: on ? 'oklch(0.3 0.006 85)' : 'transparent',
+        fg: on ? 'oklch(0.96 0.004 85)' : 'oklch(0.75 0.006 85)',
+        border: on ? 'oklch(0.42 0.006 85)' : 'oklch(0.3 0.005 85)' };
+    });
+    return {
+      rootRef: this.rootRef, theme,
+      scheme: theme === 'system' ? 'light dark' : theme,
+      themeLabel: eff === 'dark' ? 'Light' : 'Dark',
+      toggleTheme: () => this.setState({ theme: eff === 'dark' ? 'light' : 'dark' }),
+      wide: this.state.w >= 900,
+      tabs, active: TABS.find(t => t.id === this.state.tab)
+    };
+  }
+}
+</script>
+</body>
+</html>
