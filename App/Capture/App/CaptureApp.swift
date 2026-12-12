@@ -10,6 +10,7 @@ struct CaptureApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView()
+                .tint(Theme.accent)
                 .environment(deps.router)
                 .environment(deps.recorder)
                 .environment(deps.playback)

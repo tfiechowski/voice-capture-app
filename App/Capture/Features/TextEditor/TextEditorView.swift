@@ -68,35 +68,51 @@ struct TextEditorView: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let model {
-                    @Bindable var model = model
+        VStack(spacing: 0) {
+            HeaderBar(title: "New thought") {
+                Button("Cancel") { close() }.buttonStyle(HeaderButtonStyle())
+            } trailing: {
+                Button("Save") { Task { if await model?.save() == true { Haptics.notify(.success); router.dismiss() } } }
+                    .buttonStyle(HeaderButtonStyle(kind: .prominent))
+                    .disabled(model?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            }
+            if let model {
+                @Bindable var model = model
+                ZStack(alignment: .topLeading) {
+                    if model.text.isEmpty {
+                        Text("What's on your mind?").foregroundStyle(Theme.muted)
+                            .padding(.top, 8).padding(.leading, 5).accessibilityHidden(true)
+                    }
                     TextEditor(text: $model.text)
                         .focused($focused)
-                        .font(.body).padding(.horizontal, 12)
-                        .accessibilityLabel("Thought")
+                        .foregroundStyle(Theme.ink).tint(Theme.accent)
                         .scrollContentBackground(.hidden)
-                } else { Color.clear }
-            }
-            .navigationTitle("New Thought").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { close() }
+                        .accessibilityLabel("Thought")
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { Task { if await model?.save() == true { Haptics.notify(.success); router.dismiss() } } }
-                        .bold().disabled(model?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+                .font(Theme.text(.title3)).lineSpacing(6)
+                .padding(.horizontal, 15).padding(.top, 4)
+                HStack {
+                    Text(model.text.isEmpty ? "" : "draft autosaved")
+                    Spacer()
+                    Text("\(model.text.count) chars")
                 }
+                .font(Theme.mono(.caption)).foregroundStyle(Theme.muted)
+                .padding(.vertical, 12)
+                .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                .padding(.horizontal, 20)
+                .accessibilityElement(children: .combine)
+            } else {
+                Spacer()
             }
-            .confirmationDialog("Discard this draft?", isPresented: $confirmClose, titleVisibility: .visible) {
-                Button("Discard Draft", role: .destructive) { Task { await model?.discard(); router.dismiss() } }
-                Button("Keep Draft for Later") { Task { await model?.flush(); router.dismiss() } }
-                Button("Continue Editing", role: .cancel) {}
-            }
-            .alert("Couldn't save", isPresented: Binding(get: { model?.errorMessage != nil }, set: { _ in }), actions: { Button("OK") {} },
-                   message: { Text(model?.errorMessage ?? "") })
         }
+        .background(Theme.bg.ignoresSafeArea())
+        .confirmationDialog("Discard this draft?", isPresented: $confirmClose, titleVisibility: .visible) {
+            Button("Discard Draft", role: .destructive) { Task { await model?.discard(); router.dismiss() } }
+            Button("Keep Draft for Later") { Task { await model?.flush(); router.dismiss() } }
+            Button("Continue Editing", role: .cancel) {}
+        }
+        .alert("Couldn't save", isPresented: Binding(get: { model?.errorMessage != nil }, set: { _ in }), actions: { Button("OK") {} },
+               message: { Text(model?.errorMessage ?? "") })
         .interactiveDismissDisabled(!(model?.text.isEmpty ?? true))
         .task {
             let m = EditorModel(service: deps.captureService)

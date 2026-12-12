@@ -5,26 +5,35 @@ struct RecordingView: View {
     @Environment(RecordingService.self) private var recorder
     @Environment(AppCoordinator.self) private var router
     @State private var confirmDiscard = false
-    @ScaledMetric private var timerSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .largeTitle) private var timerSize: CGFloat = 68
 
     var body: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: 0) {
+            Text("● On device".uppercased())
+                .font(Theme.mono(.caption2, .medium)).tracking(0.8).foregroundStyle(Theme.muted)
+                .padding(.top, 20)
+                .accessibilityLabel("Recording is stored on this device")
             Spacer()
-            statusLabel
-            Text(timeString(recorder.elapsed))
-                .font(.system(size: timerSize, weight: .light, design: .rounded)).monospacedDigit()
-                .accessibilityLabel("Elapsed time").accessibilityValue(spoken(recorder.elapsed))
-            LevelsView(levels: recorder.levels, active: recorder.state == .recording)
-                .frame(height: 64).padding(.horizontal).accessibilityHidden(true)
-            if let notice = recorder.notice {
-                Text(notice).font(.callout).multilineTextAlignment(.center).foregroundStyle(.secondary).padding(.horizontal)
+            VStack(spacing: 36) {
+                statusLabel
+                if showsTimer {
+                    Text(timeString(recorder.elapsed))
+                        .font(.system(size: timerSize, weight: .regular, design: .monospaced)).tracking(-2)
+                        .foregroundStyle(Theme.ink).monospacedDigit()
+                        .accessibilityLabel("Elapsed time").accessibilityValue(spoken(recorder.elapsed))
+                    BarsView(values: recorder.levels.map { CGFloat($0) }, color: isLive ? Theme.accent : Theme.muted)
+                        .frame(height: 72).padding(.horizontal, 24).accessibilityHidden(true)
+                    Text(recorder.notice ?? "Keeps recording with the screen locked")
+                        .font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.center).padding(.horizontal, 32)
+                }
             }
             Spacer()
-            controls
+            controls.padding(.horizontal, 40).padding(.bottom, 20)
         }
-        .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(Theme.bg.ignoresSafeArea())
+        .preferredColorScheme(.dark)
         .interactiveDismissDisabled(recorder.isActive)
         .confirmationDialog("Discard this recording?", isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button("Discard Recording", role: .destructive) { Task { await recorder.discard(); router.dismiss() } }
@@ -32,75 +41,88 @@ struct RecordingView: View {
         } message: { Text("The audio recorded so far will be deleted.") }
     }
 
+    private var isLive: Bool { recorder.state == .recording }
+    private var showsTimer: Bool {
+        switch recorder.state { case .permissionDenied, .failed: false; default: true }
+    }
+
     @ViewBuilder private var statusLabel: some View {
         switch recorder.state {
-        case .recording: Label("Recording", systemImage: "circle.fill").foregroundStyle(.red).font(.headline)
-        case .paused: Label("Paused", systemImage: "pause.circle").foregroundStyle(.secondary).font(.headline)
-        case .requestingPermission, .idle: Text("Starting…").foregroundStyle(.secondary).font(.headline)
-        case .finishing: Text("Saving…").foregroundStyle(.secondary).font(.headline)
+        case .recording: dotLabel("Recording", color: Theme.accent)
+        case .paused: dotLabel("Paused", color: Theme.muted)
+        case .requestingPermission, .idle: dotLabel("Starting…", color: Theme.muted)
+        case .finishing: dotLabel("Saving…", color: Theme.muted)
         case .permissionDenied:
-            VStack(spacing: 12) {
-                Label("Microphone access is off", systemImage: "mic.slash").font(.headline)
-                Text("Allow microphone access in Settings to record voice notes.").multilineTextAlignment(.center).foregroundStyle(.secondary)
+            message(title: "Microphone access is off", body: "Allow microphone access in Settings to record voice notes.", symbol: "mic.slash") {
                 Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(OutlineButtonStyle(foreground: Theme.ink, border: Theme.ink))
             }
-        case let .failed(message):
-            VStack(spacing: 12) {
-                Label("Couldn't record", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).font(.headline)
-                Text(message).multilineTextAlignment(.center).foregroundStyle(.secondary)
-            }
+        case let .failed(text):
+            message(title: "Couldn't record", body: text, symbol: "exclamationmark.triangle") { EmptyView() }
         }
+    }
+
+    private func dotLabel(_ text: String, color: Color) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text).font(Theme.text(.title3, .medium))
+        }
+        .foregroundStyle(color)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private func message<Action: View>(title: String, body: String, symbol: String, @ViewBuilder action: () -> Action) -> some View {
+        VStack(spacing: 14) {
+            Image(systemName: symbol).font(.system(size: 28)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+            Text(title).font(Theme.text(.title3, .medium)).foregroundStyle(Theme.ink)
+            Text(body).font(Theme.text(.body)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            action().padding(.top, 8)
+        }
+        .padding(.horizontal, 32)
     }
 
     @ViewBuilder private var controls: some View {
         switch recorder.state {
         case .recording, .paused:
-            HStack(spacing: 40) {
-                Button { confirmDiscard = true } label: { circle("trash", .secondary) }
+            HStack {
+                Button { confirmDiscard = true } label: { roundButton("trash") }
+                    .buttonStyle(PressableButtonStyle())
                     .accessibilityLabel("Discard recording")
+                Spacer()
                 Button { Task { await recorder.stopAndSave(); router.dismiss() } } label: {
-                    ZStack {
-                        Circle().stroke(Color.red, lineWidth: 4).frame(width: 88, height: 88)
-                        RoundedRectangle(cornerRadius: 8).fill(Color.red).frame(width: 34, height: 34)
-                    }
+                    Circle().strokeBorder(Theme.accent, lineWidth: 3).frame(width: 96, height: 96)
+                        .overlay {
+                            Circle().fill(Theme.rec).frame(width: 76, height: 76)
+                                .overlay { RoundedRectangle(cornerRadius: 6).fill(.white).frame(width: 26, height: 26) }
+                        }
                 }
+                .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Stop and save recording")
+                Spacer()
                 Button { recorder.state == .paused ? recorder.resume() : recorder.pause() } label: {
-                    circle(recorder.state == .paused ? "mic.fill" : "pause.fill", .primary)
+                    roundButton(recorder.state == .paused ? "mic" : "pause")
                 }
+                .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(recorder.state == .paused ? "Resume recording" : "Pause recording")
             }
         case .permissionDenied, .failed:
-            Button("Close") { recorder.acknowledgeError(); router.dismiss() }.buttonStyle(.bordered).controlSize(.large)
+            Button("Close") { recorder.acknowledgeError(); router.dismiss() }
+                .buttonStyle(OutlineButtonStyle())
         default:
-            EmptyView()
+            Color.clear.frame(height: 96)
         }
     }
 
-    private func circle(_ symbol: String, _ color: Color) -> some View {
-        Image(systemName: symbol).font(.title2).foregroundStyle(color)
-            .frame(width: 60, height: 60).background(Circle().fill(Color(.secondarySystemBackground)))
+    private func roundButton(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(Theme.ink)
+            .frame(width: 64, height: 64)
+            .background(Theme.panel, in: Circle())
+            .overlay(Circle().strokeBorder(Theme.line))
     }
 
     private func timeString(_ t: TimeInterval) -> String {
         let s = Int(t); return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) : String(format: "%02d:%02d", s / 60, s % 60)
     }
     private func spoken(_ t: TimeInterval) -> String { Duration.seconds(Int(t)).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide)) }
-}
-
-/// A lightweight rolling level meter (not a full waveform): cheap to draw and cheap to update.
-struct LevelsView: View {
-    let levels: [Float]
-    let active: Bool
-    var body: some View {
-        Canvas { context, size in
-            let count = levels.count, barWidth = size.width / CGFloat(count)
-            for (i, level) in levels.enumerated() {
-                let h = max(3, CGFloat(level) * size.height)
-                let rect = CGRect(x: CGFloat(i) * barWidth + barWidth * 0.2, y: (size.height - h) / 2, width: barWidth * 0.6, height: h)
-                context.fill(Path(roundedRect: rect, cornerRadius: barWidth * 0.3), with: .color(active ? .red : .secondary))
-            }
-        }
-    }
 }
