@@ -5,12 +5,14 @@ import CaptureKit
 struct CaptureApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(SettingsKeys.appearance) private var appearance = AppearancePreference.system.rawValue
     private let deps = AppDependencies.shared
 
     var body: some Scene {
         WindowGroup {
             HomeView()
                 .tint(Theme.accent)
+                .preferredColorScheme(AppearancePreference(rawValue: appearance)?.colorScheme)
                 .environment(deps.router)
                 .environment(deps.recorder)
                 .environment(deps.playback)

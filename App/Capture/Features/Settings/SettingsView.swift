@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.recordingQuality) private var quality = RecordingQuality.standard.rawValue
     @AppStorage(SettingsKeys.haptics) private var haptics = true
     @AppStorage(SettingsKeys.autoCleanup) private var autoCleanup = false
+    @AppStorage(SettingsKeys.appearance) private var appearance = AppearancePreference.system.rawValue
     @State private var confirmDeleteAll = false
     @State private var editing: DestinationEditorView.Target?
 
@@ -24,6 +25,7 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         destinationsSection
+                        appearanceSection
                         deliverySection
                         recordingSection
                         storageSection
@@ -67,6 +69,32 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                     .contentShape(Rectangle())
             }
+        }
+    }
+
+    private var appearanceSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Appearance").padding(.horizontal, 4)
+            HStack(spacing: 4) {
+                ForEach(AppearancePreference.allCases) { option in
+                    let selected = appearance == option.rawValue
+                    Button { appearance = option.rawValue } label: {
+                        Text(option.title)
+                            .font(Theme.text(.subheadline, selected ? .semibold : .regular))
+                            .foregroundStyle(selected ? Theme.bg : Theme.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(selected ? Theme.ink : .clear, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line))
+            .animation(.snappy(duration: 0.2), value: appearance)
+            Footnote("System follows the iPhone's light or dark setting. Recording is always dark.")
         }
     }
 
