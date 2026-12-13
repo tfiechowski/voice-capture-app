@@ -1,3 +1,4 @@
+import SwiftUI
 import Foundation
 import CaptureKit
 
@@ -66,11 +67,24 @@ final class AppDependencies {
     }
 }
 
+/// The user's choice of light or dark mode. `.system` follows the iPhone setting.
+enum AppearancePreference: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var title: String {
+        switch self { case .system: "System"; case .light: "Light"; case .dark: "Dark" }
+    }
+    var colorScheme: ColorScheme? {
+        switch self { case .system: nil; case .light: .light; case .dark: .dark }
+    }
+}
+
 enum SettingsKeys {
     static let automaticDelivery = "automaticDelivery"
     static let recordingQuality = "recordingQuality"
     static let haptics = "hapticsEnabled"
     static let autoCleanup = "autoCleanupEnabled"
+    static let appearance = "appearance"
     /// Age after which delivered captures are removed when auto-cleanup is on.
     static let autoCleanupDays = 30
 }

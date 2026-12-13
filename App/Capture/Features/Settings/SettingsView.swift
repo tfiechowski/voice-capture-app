@@ -10,119 +10,211 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.recordingQuality) private var quality = RecordingQuality.standard.rawValue
     @AppStorage(SettingsKeys.haptics) private var haptics = true
     @AppStorage(SettingsKeys.autoCleanup) private var autoCleanup = false
+    @AppStorage(SettingsKeys.appearance) private var appearance = AppearancePreference.system.rawValue
     @State private var confirmDeleteAll = false
     @State private var editing: DestinationEditorView.Target?
 
     var body: some View {
         NavigationStack {
-            Form {
-                destinationsSection
-                Section("Recording") {
-                    Picker("Audio Quality", selection: $quality) {
-                        ForEach(RecordingQuality.allCases) { Text($0.title).tag($0.rawValue) }
-                    }
-                    Toggle("Haptic Feedback", isOn: $haptics)
+            VStack(spacing: 0) {
+                HeaderBar(title: "Settings") {
+                    Color.clear.frame(width: 44, height: 44)
+                } trailing: {
+                    Button("Done") { dismiss() }.buttonStyle(HeaderButtonStyle(kind: .done))
                 }
-                deliverySection
-                storageSection
-                shortcutsSection
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        destinationsSection
+                        appearanceSection
+                        deliverySection
+                        recordingSection
+                        storageSection
+                        shortcutsSection
+                    }
+                    .padding(.horizontal, Theme.screenPadding).padding(.top, 4).padding(.bottom, 24)
+                }
+                .scrollIndicators(.hidden)
             }
-            .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .background(Theme.bg.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $editing) { DestinationEditorView(target: $0) }
         }
     }
 
     private var destinationsSection: some View {
-        Section {
+        CardSection(title: "Destinations",
+                    footer: "Disabling a destination pauses its waiting deliveries. Removing one cancels them; the captures stay on this iPhone. Editing a destination does not redirect deliveries that are already queued; retry a failed delivery to use the new settings.") {
             ForEach(library.destinations) { d in
-                HStack {
+                HStack(spacing: 12) {
                     Button { editing = .edit(d) } label: {
-                        VStack(alignment: .leading) {
-                            Text(d.name.isEmpty ? "Untitled" : d.name).foregroundStyle(.primary)
-                            Text(d.config.kind == .webhook ? (URL(string: d.config.urlString)?.host ?? "Webhook") : "Folder: \(d.config.folderName)")
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
+                        CardRow(title: d.name.isEmpty ? "Untitled" : d.name,
+                                subtitle: d.config.kind == .webhook ? (URL(string: d.config.urlString)?.host ?? "webhook") : "folder: \(d.config.folderName)")
                     }
-                    Spacer()
-                    Toggle("Enabled", isOn: Binding(get: { d.isEnabled }, set: { v in Task { await deps.captureService.setDestinationEnabled(d.id, v); await library.reload() } }))
-                        .labelsHidden()
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityHint("Edit destination")
+                    Toggle("Enable \(d.name)", isOn: Binding(get: { d.isEnabled }, set: { v in Task { await deps.captureService.setDestinationEnabled(d.id, v); await library.reload() } }))
+                        .labelsHidden().toggleStyle(CaptureToggleStyle()).fixedSize()
                 }
-                .swipeActions {
-                    Button("Remove", role: .destructive) { Task { await deps.captureService.removeDestination(d.id); await library.reload() } }
+                .contextMenu {
+                    Button("Edit", systemImage: "pencil") { editing = .edit(d) }
+                    Button("Remove", systemImage: "trash", role: .destructive) { Task { await deps.captureService.removeDestination(d.id); await library.reload() } }
                 }
             }
-            Menu { Button("Webhook", systemImage: "network") { editing = .newWebhook }
-                   Button("Folder", systemImage: "folder") { editing = .newFolder } } label: { Label("Add Destination", systemImage: "plus") }
-        } header: { Text("Destinations") } footer: {
-            Text("Disabling a destination pauses its waiting deliveries. Removing one cancels them; the captures stay on this iPhone. Editing a destination does not redirect deliveries that are already queued; retry a failed delivery to use the new settings.")
+            Menu {
+                Button("Webhook", systemImage: "network") { editing = .newWebhook }
+                Button("Folder", systemImage: "folder") { editing = .newFolder }
+            } label: {
+                Label("Add destination", systemImage: "plus")
+                    .font(Theme.text(.body, .medium)).foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+        }
+    }
+
+    private var appearanceSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Appearance").padding(.horizontal, 4)
+            HStack(spacing: 4) {
+                ForEach(AppearancePreference.allCases) { option in
+                    let selected = appearance == option.rawValue
+                    Button { appearance = option.rawValue } label: {
+                        Text(option.title)
+                            .font(Theme.text(.subheadline, selected ? .semibold : .regular))
+                            .foregroundStyle(selected ? Theme.bg : Theme.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(selected ? Theme.ink : .clear, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line))
+            .animation(.snappy(duration: 0.2), value: appearance)
+            Footnote("System follows the iPhone's light or dark setting. Recording is always dark.")
         }
     }
 
     private var deliverySection: some View {
-        Section {
-            Toggle("Automatic Delivery", isOn: Binding(get: { automatic }, set: { v in
+        CardSection(title: "Delivery",
+                    footer: "Delivery is at-least-once: a network failure can cause a retry of something the server already accepted. Each request carries a stable Idempotency-Key so your endpoint can ignore repeats.") {
+            ToggleRow(title: "Automatic delivery", isOn: Binding(get: { automatic }, set: { v in
                 automatic = v; Task { await deps.deliveryCoordinator.setAutomaticProcessing(v) } }))
-            LabeledContent("Waiting", value: "\(library.counts.pending)")
-            LabeledContent("Failed", value: "\(library.counts.failed)")
-            Button("Sync Now") { Task { _ = await deps.captureService.syncPending() } }
-            if library.counts.failed > 0 { Button("Retry All Failed") { Task { _ = await deps.deliveryCoordinator.retryAllFailed() } } }
-            NavigationLink("Delivery Diagnostics") { DiagnosticsView() }
-        } header: { Text("Delivery") } footer: {
-            Text("Delivery is at-least-once: a network failure can cause a retry of something the server already accepted. Each request carries a stable Idempotency-Key so your endpoint can ignore repeats.")
+            CardRow(title: "Waiting · Failed") { RowValue("\(library.counts.pending) · \(library.counts.failed)") }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(library.counts.pending) waiting, \(library.counts.failed) failed")
+            Button { Task { _ = await deps.captureService.syncPending() } } label: { CardRow(title: "Sync now") { chevron } }
+                .buttonStyle(PressableButtonStyle())
+            if library.counts.failed > 0 {
+                Button { Task { _ = await deps.deliveryCoordinator.retryAllFailed() } } label: { CardRow(title: "Retry all failed", titleColor: Theme.accent) }
+                    .buttonStyle(PressableButtonStyle())
+            }
+            NavigationLink { DiagnosticsView() } label: { CardRow(title: "Delivery diagnostics") { chevron } }
+                .buttonStyle(PressableButtonStyle())
+        }
+    }
+
+    private var recordingSection: some View {
+        CardSection(title: "Recording") {
+            MenuRow(title: "Audio quality", selection: $quality, options: RecordingQuality.allCases.map { ($0.title, $0.rawValue) })
+            ToggleRow(title: "Haptic feedback", isOn: $haptics)
         }
     }
 
     private var storageSection: some View {
-        Section {
-            Toggle("Auto-Delete Delivered Captures", isOn: Binding(get: { autoCleanup }, set: { v in
+        CardSection(title: "Storage",
+                    footer: "When on, captures older than \(SettingsKeys.autoCleanupDays) days are deleted from this iPhone once they have been delivered successfully to at least one destination. Captures that were never delivered are kept. Turning this on deletes any that already qualify.") {
+            ToggleRow(title: "Auto-delete delivered", isOn: Binding(get: { autoCleanup }, set: { v in
                 autoCleanup = v
                 if v { Task { await deps.runAutoCleanupIfEnabled() } }
             }))
-            LabeledContent("Captures", value: "\(library.rows.count)")
-            LabeledContent("Audio", value: library.audioBytes.formatted(.byteCount(style: .file)))
+            CardRow(title: "Captures") { RowValue("\(library.rows.count)") }
+            CardRow(title: "Audio") { RowValue(library.audioBytes.formatted(.byteCount(style: .file))) }
             let urls = library.rows.compactMap { $0.capture.audioRelativePath }.filter { deps.files.fileExists($0) }.map { deps.files.url(forRelativePath: $0) }
-            if !urls.isEmpty { ShareLink(items: urls) { Label("Export All Audio…", systemImage: "square.and.arrow.up") } }
-            Button("Delete All Local Captures…", role: .destructive) { confirmDeleteAll = true }
+            if !urls.isEmpty {
+                ShareLink(items: urls) { CardRow(title: "Export all audio") { Image(systemName: "square.and.arrow.up").foregroundStyle(Theme.muted) } }
+                    .buttonStyle(PressableButtonStyle())
+            }
+            Button { confirmDeleteAll = true } label: { CardRow(title: "Delete all local captures…", titleColor: Theme.accent) }
+                .buttonStyle(PressableButtonStyle())
                 .confirmationDialog("Delete every capture from this iPhone?", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
                     Button("Delete All", role: .destructive) {
                         Task { for row in library.rows { await deps.captureService.deleteCapture(row.id) } }
                     }
                 } message: { Text("Anything not yet delivered (\(library.counts.pending + library.counts.failed) waiting or failed) will be lost.") }
-        } header: { Text("Storage") } footer: {
-            Text("When on, captures older than \(SettingsKeys.autoCleanupDays) days are deleted from this iPhone once they have been delivered successfully to at least one destination. Captures that were never delivered are kept. Turning this on deletes any that already qualify.")
         }
     }
 
     private var shortcutsSection: some View {
-        Section {
-            Text("Capture adds four actions to the Shortcuts app: Record Voice Note, Write Thought, Save Text Note and Sync Pending Notes.")
-            Text("To record with the Action Button: Settings → Action Button → Shortcut → Choose a Shortcut → Capture → Record Voice Note.")
-            ShortcutsLink()
-        } header: { Text("Shortcuts") } footer: {
-            Text("You can also say “Record a voice note in Capture” to Siri, or use Back Tap (Settings → Accessibility → Touch → Back Tap).")
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Shortcuts").padding(.horizontal, 4)
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Capture adds four actions to the Shortcuts app: Record Voice Note, Write Thought, Save Text Note and Sync Pending Notes.")
+                    Text("To record with the Action Button: Settings → Action Button → Shortcut → Choose a Shortcut → Capture → Record Voice Note.")
+                }
+                .font(Theme.text(.subheadline)).foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 14)
+                ShortcutsLink().padding(.vertical, 10).frame(maxWidth: .infinity)
+            }
+            Footnote("You can also say “Record a voice note in Capture” to Siri, or use Back Tap (Settings → Accessibility → Touch → Back Tap).")
         }
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.muted)
     }
 }
 
 struct DiagnosticsView: View {
     @Environment(\.dependencies) private var deps
+    @Environment(\.dismiss) private var dismiss
     @State private var items: [DeliverySnapshot] = []
 
     var body: some View {
-        List {
-            if items.isEmpty { Text("No waiting or failed deliveries.").foregroundStyle(.secondary) }
-            ForEach(items) { d in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(d.destinationName)
-                    Text("\(d.status.rawValue) · attempts \(d.attemptCount)" + (d.lastHTTPStatus.map { " · HTTP \($0)" } ?? "")).font(.footnote)
-                    if let e = d.lastError { Text(e).font(.footnote).foregroundStyle(.secondary) }
-                    if let t = d.lastAttemptAt { Text("Last attempt \(t, format: .relative(presentation: .named))").font(.footnote).foregroundStyle(.secondary) }
-                    Text("ID \(d.id.uuidString.prefix(8))").font(.caption2).foregroundStyle(.tertiary)
+        VStack(spacing: 0) {
+            HeaderBar(title: "Diagnostics") {
+                Button { dismiss() } label: { IconButtonLabel(systemImage: "chevron.left") }
+                    .buttonStyle(PressableButtonStyle()).accessibilityLabel("Back")
+            } trailing: { EmptyView() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionLabel("Waiting and failed").padding(.horizontal, 4)
+                    if items.isEmpty {
+                        Footnote("No waiting or failed deliveries.")
+                    } else {
+                        Card {
+                            ForEach(items) { d in
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text(d.destinationName).font(Theme.text(.body)).foregroundStyle(Theme.ink)
+                                        Spacer()
+                                        Text(d.status.rawValue).font(Theme.mono(.caption))
+                                            .foregroundStyle(d.status == .failed ? Theme.accent : Theme.muted)
+                                    }
+                                    Text("attempts \(d.attemptCount)" + (d.lastHTTPStatus.map { " · HTTP \($0)" } ?? ""))
+                                        .font(Theme.mono(.caption)).foregroundStyle(Theme.muted)
+                                    if let e = d.lastError { Text(e).font(Theme.text(.footnote)).foregroundStyle(Theme.muted) }
+                                    if let t = d.lastAttemptAt {
+                                        Text("Last attempt \(t, format: .relative(presentation: .named))").font(Theme.text(.footnote)).foregroundStyle(Theme.muted)
+                                    }
+                                    Text("ID \(d.id.uuidString.prefix(8))").font(Theme.mono(.caption2)).foregroundStyle(Theme.muted.opacity(0.7))
+                                }
+                                .padding(.vertical, 12)
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
+                    }
                 }
+                .padding(.horizontal, Theme.screenPadding).padding(.top, 4).padding(.bottom, 24)
             }
         }
-        .navigationTitle("Diagnostics")
+        .background(Theme.bg.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
         .task { items = ((try? await deps.store.allDeliveries(in: [.pending, .preparing, .uploading, .retryScheduled, .failed])) ?? []).reversed() }
     }
 }
